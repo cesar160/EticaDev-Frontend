@@ -18,6 +18,7 @@ import LoginScreen from './src/screens/auth/LoginScreen';
 import RegisterScreen from './src/screens/auth/RegisterScreen';
 import HomeScreen from './src/screens/home/HomeScreen';
 import LevelsScreen from './src/screens/levels/LevelsScreen';
+import LessonIntroScreen from './src/screens/lessons/LessonIntroScreen';
 import type { RootStackParamList } from './src/navigation/types';
 import { colors } from './src/theme';
 
@@ -45,6 +46,7 @@ export default function App() {
           <Stack.Navigator initialRouteName="Welcome" screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="Levels" component={LevelsScreen} />
+            <Stack.Screen name="LessonIntro" component={LessonIntroScreen} />
             <Stack.Screen name="Welcome" component={WelcomeScreen} />
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Register" component={RegisterScreen} />
