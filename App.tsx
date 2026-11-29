@@ -29,6 +29,11 @@ import WordSearchGameScreen from './src/screens/games/WordSearchGameScreen';
 import HangmanGameScreen from './src/screens/games/HangmanGameScreen';
 import WordSearchSelectionScreen from './src/screens/games/WordSearchSelectionScreen';
 import HangmanSelectionScreen from './src/screens/games/HangmanSelectionScreen';
+import ProfileScreen from './src/screens/profile/ProfileScreen';
+import BadgesScreen from './src/screens/progress/BadgesScreen';
+import BadgeDetailScreen from './src/screens/progress/BadgeDetailScreen';
+import EditNameScreen from './src/screens/profile/EditNameScreen';
+import ChangePasswordScreen from './src/screens/profile/ChangePasswordScreen';
 import type { RootStackParamList } from './src/navigation/types';
 import { colors } from './src/theme';
 
@@ -67,6 +72,11 @@ export default function App() {
             <Stack.Screen name="WordSearchGame" component={WordSearchGameScreen} />
             <Stack.Screen name="HangmanGame" component={HangmanGameScreen} />
             <Stack.Screen name="Quiz" component={QuizScreen} initialParams={{ variant: 'assessment' }} />
+            <Stack.Screen name="Profile" component={ProfileScreen} />
+            <Stack.Screen name="Badges" component={BadgesScreen} />
+            <Stack.Screen name="BadgeDetail" component={BadgeDetailScreen} />
+            <Stack.Screen name="EditName" component={EditNameScreen} />
+            <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
             <Stack.Screen name="Welcome" component={WelcomeScreen} />
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Register" component={RegisterScreen} />

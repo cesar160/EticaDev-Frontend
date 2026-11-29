@@ -30,7 +30,7 @@ export type RootStackParamList = {
   GameSession: { sessionId: string };
   Progress: undefined;
   Badges: undefined;
-  BadgeDetail: { badgeId: string };
+  BadgeDetail: { badgeId?: string };
   Profile: undefined;
   EditName: undefined;
   ChangePassword: undefined;
