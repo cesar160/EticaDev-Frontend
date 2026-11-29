@@ -37,8 +37,10 @@ export default function LoginScreen() {
         <View style={StyleSheet.absoluteFill}>
           <View style={[styles.hill, { width: px(280), height: px(280), left: px(-147), top: px(110), borderRadius: px(140), backgroundColor: colors.mint }]} />
           <View style={[styles.hill, { width: px(220), height: px(280), left: px(283), top: px(110), borderRadius: px(110), backgroundColor: colors.mint }]} />
+          <View style={[styles.hill, { left: 0, right: 0, top: px(175), height: px(110), backgroundColor: colors.mint }]} />
           <View style={[styles.hill, { width: px(260), height: px(260), left: px(-130), top: px(235), borderRadius: px(130), backgroundColor: colors.green }]} />
           <View style={[styles.hill, { width: px(260), height: px(260), left: px(263), top: px(235), borderRadius: px(130), backgroundColor: colors.green }]} />
+          <View style={[styles.hill, { left: 0, right: 0, top: px(285), height: px(50), backgroundColor: colors.green }]} />
           <TapiMascot
             mood="saludando"
             size={px(200)}

@@ -9,6 +9,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import Svg, { Path } from 'react-native-svg';
 import BrandLogo from '../../components/common/BrandLogo';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import TextField from '../../components/common/TextField';
@@ -57,8 +58,10 @@ export default function RegisterScreen() {
         <View style={StyleSheet.absoluteFill}>
           <View style={[styles.hill, { width: px(280), height: px(280), left: px(-147), top: px(84), borderRadius: px(140), backgroundColor: colors.mint }]} />
           <View style={[styles.hill, { width: px(220), height: px(280), left: px(283), top: px(84), borderRadius: px(110), backgroundColor: colors.mint }]} />
+          <View style={[styles.hill, { left: 0, right: 0, top: px(150), height: px(115), backgroundColor: colors.mint }]} />
           <View style={[styles.hill, { width: px(260), height: px(260), left: px(-130), top: px(235), borderRadius: px(130), backgroundColor: colors.green }]} />
           <View style={[styles.hill, { width: px(260), height: px(260), left: px(263), top: px(235), borderRadius: px(130), backgroundColor: colors.green }]} />
+          <View style={[styles.hill, { left: 0, right: 0, top: px(285), height: px(50), backgroundColor: colors.green }]} />
           <TapiMascot
             mood="feliz"
             size={px(280)}
@@ -101,8 +104,29 @@ export default function RegisterScreen() {
             accessibilityState={{ checked: accepted }}
             accessibilityLabel="He leído y acepto los Términos y Condiciones y el Aviso de Privacidad"
             onPress={() => setAccepted((v) => !v)}
-            style={[styles.checkbox, { width: px(18), height: px(18), borderRadius: px(4), borderWidth: px(1.5), backgroundColor: accepted ? colors.green : colors.surface, borderColor: accepted ? colors.green : '#E2E4E7' }]}
-          />
+            style={[
+              styles.checkbox,
+              {
+                width: px(18),
+                height: px(18),
+                borderRadius: px(4),
+                borderWidth: px(1.5),
+                borderColor: accepted ? colors.green : '#E2E4E7',
+              },
+            ]}
+          >
+            {accepted && (
+              <Svg width={px(14)} height={px(14)} viewBox="0 0 14 14" fill="none">
+                <Path
+                  d="M2.5 7.2 5.6 10.3 11.5 3.8"
+                  stroke={colors.green}
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Svg>
+            )}
+          </TouchableOpacity>
           <View style={{ marginLeft: px(11), flex: 1 }}>
             <Text style={[styles.legalText, { fontSize: px(12.5), lineHeight: px(16) }]}>
               He leído y acepto los Términos y Condiciones y el Aviso de Privacidad.
@@ -152,7 +176,13 @@ const styles = StyleSheet.create({
   title: { color: colors.ink, fontFamily: fontFamily.extrabold, textAlign: 'center', letterSpacing: -0.6 },
   subtitle: { color: colors.inkMuted, fontFamily: fontFamily.regular, textAlign: 'center' },
   legalRow: { position: 'absolute', flexDirection: 'row', alignItems: 'flex-start' },
-  checkbox: { borderColor: colors.border, marginTop: 3 },
+  checkbox: {
+    borderColor: colors.border,
+    marginTop: 3,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   legalText: { color: colors.slateText, fontFamily: fontFamily.regular },
   legalLink: { color: colors.linkGreen, fontFamily: fontFamily.semibold, marginTop: 2 },
   footerRow: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
