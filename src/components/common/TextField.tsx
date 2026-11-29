@@ -10,7 +10,7 @@ import {
 import Svg, { Path } from 'react-native-svg';
 import { colors, fontFamily } from '../../theme';
 
-export type TextFieldIcon = 'mail' | 'lock';
+export type TextFieldIcon = 'mail' | 'lock' | 'person';
 
 type Props = {
   label: string;
@@ -36,6 +36,19 @@ function FieldIcon({ name, size }: { name: TextFieldIcon; size: number }) {
           strokeWidth={1.7}
         />
         <Path d="m3.8 6.5 8.2 6 8.2-6" stroke={stroke} strokeWidth={1.7} strokeLinecap="round" />
+      </Svg>
+    );
+  }
+  if (name === 'person') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+        <Path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke={stroke} strokeWidth={1.7} />
+        <Path
+          d="M4.5 21a7.5 7.5 0 0 1 15 0"
+          stroke={stroke}
+          strokeWidth={1.7}
+          strokeLinecap="round"
+        />
       </Svg>
     );
   }

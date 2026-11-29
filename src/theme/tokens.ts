@@ -18,6 +18,8 @@ export const colors = {
   navy: '#060A1D',
   navySoft: '#111527',
   slate: '#45516F',
+  slateText: '#596675',
+  linkGreen: '#2BA161',
 } as const;
 
 export const spacing = {
