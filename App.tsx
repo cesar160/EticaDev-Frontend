@@ -22,6 +22,7 @@ import LessonIntroScreen from './src/screens/lessons/LessonIntroScreen';
 import LessonContentScreen from './src/screens/lessons/LessonContentScreen';
 import AssessmentIntroScreen from './src/screens/assessments/AssessmentIntroScreen';
 import QuizScreen from './src/screens/assessments/QuizScreen';
+import AssessmentResultScreen from './src/screens/assessments/AssessmentResultScreen';
 import type { RootStackParamList } from './src/navigation/types';
 import { colors } from './src/theme';
 
@@ -53,6 +54,7 @@ export default function App() {
             <Stack.Screen name="LessonContent" component={LessonContentScreen} initialParams={{ step: 1 }} />
             <Stack.Screen name="AssessmentIntro" component={AssessmentIntroScreen} />
             <Stack.Screen name="Quiz" component={QuizScreen} />
+            <Stack.Screen name="AssessmentResult" component={AssessmentResultScreen} initialParams={{ variant: 'lesson-passed' }} />
             <Stack.Screen name="Welcome" component={WelcomeScreen} />
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Register" component={RegisterScreen} />
