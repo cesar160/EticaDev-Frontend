@@ -1,12 +1,15 @@
 import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { useNavigation } from '@react-navigation/native';
 import BrandLogo from '../../components/common/BrandLogo';
 import BottomTabBar from '../../components/layout/BottomTabBar';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame } from '../../theme';
+import type { RootScreenProps } from '../../navigation/types';
 
 /** Vista de nivel del frame `Nivel.png` (390x844). */
 export default function LevelsScreen() {
+  const navigation = useNavigation<RootScreenProps<'Levels'>['navigation']>();
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
@@ -17,7 +20,7 @@ export default function LevelsScreen() {
       <View style={[styles.canvas, { width: px(390), height: px(844) }]}>
         <View style={[styles.header, { top: px(14), left: px(22), right: px(18) }]}>
           <BrandLogo scale={scale} />
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Mi perfil" onPress={() => demo('El perfil')}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Mi perfil" onPress={() => navigation.navigate('Profile')}>
             <Image source={require('../../../assets/avatar.png')} style={{ width: px(38), height: px(40), borderRadius: px(19) }} />
           </TouchableOpacity>
         </View>
@@ -68,7 +71,7 @@ export default function LevelsScreen() {
               </View>
             </View>
             {i === 0 ? (
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Comenzar lección" onPress={() => demo('La lección')} style={[styles.play, { right: px(14), top: px(15), width: px(86), height: px(36), borderRadius: px(18) }]}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Comenzar lección" onPress={() => navigation.navigate('LessonIntro')} style={[styles.play, { right: px(14), top: px(15), width: px(86), height: px(36), borderRadius: px(18) }]}>
                 <Play size={px(13)} />
                 <Text style={[styles.playText, { fontSize: px(12) }]}>Comenzar</Text>
               </TouchableOpacity>
@@ -80,7 +83,7 @@ export default function LevelsScreen() {
           </View>
         ))}
 
-        <View style={[styles.card, styles.lesson, { top: px(675), left: px(14), width: px(362), height: px(66), borderRadius: px(20) }]}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('AssessmentIntro')} style={[styles.card, styles.lesson, { top: px(675), left: px(14), width: px(362), height: px(66), borderRadius: px(20) }]}>
           <View style={[styles.numberCircle, { left: px(11), top: px(15), width: px(36), height: px(36), borderRadius: px(18), backgroundColor: colors.mint }]}>
             <Trophy size={px(20)} />
           </View>
@@ -91,10 +94,17 @@ export default function LevelsScreen() {
           <View style={[styles.lockCircle, { right: px(20), top: px(19), width: px(28), height: px(28), borderRadius: px(14) }]}>
             <Lock size={px(14)} />
           </View>
-        </View>
+        </TouchableOpacity>
 
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-          <BottomTabBar active="Lecciones" onTab={() => demo('La pestaña')} />
+          <BottomTabBar
+            active="Lecciones"
+            onTab={(tab) => {
+              if (tab === 'Inicio') navigation.navigate('Home');
+              else if (tab === 'Juegos') navigation.navigate('Games');
+              else if (tab === 'Perfil') navigation.navigate('Profile');
+            }}
+          />
         </View>
       </View>
     </ScrollView>

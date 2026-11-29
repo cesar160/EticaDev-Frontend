@@ -1,11 +1,14 @@
 import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { useNavigation } from '@react-navigation/native';
 import BrandLogo from '../../components/common/BrandLogo';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame } from '../../theme';
+import type { RootScreenProps } from '../../navigation/types';
 
 /** Introducción de la actividad final del frame `Quizz.png` (390x949). */
 export default function AssessmentIntroScreen() {
+  const navigation = useNavigation<RootScreenProps<'AssessmentIntro'>['navigation']>();
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
@@ -14,7 +17,7 @@ export default function AssessmentIntroScreen() {
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
       <View style={[styles.canvas, { width: px(390), height: px(949) }]}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => demo('La navegación')} style={[styles.back, { left: px(18), top: px(54), width: px(38), height: px(38), borderRadius: px(19) }]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => navigation.goBack()} style={[styles.back, { left: px(18), top: px(54), width: px(38), height: px(38), borderRadius: px(19) }]}>
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none">
             <Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
@@ -58,13 +61,13 @@ export default function AssessmentIntroScreen() {
           </View>
         </View>
 
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Comenzar leccion" onPress={() => demo('El quiz')} style={[styles.start, { left: px(20), top: px(815), width: px(350), height: px(53), borderRadius: px(26) }]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Comenzar leccion" onPress={() => navigation.navigate('Quiz', { variant: 'assessment' })} style={[styles.start, { left: px(20), top: px(815), width: px(350), height: px(53), borderRadius: px(26) }]}>
           <Svg width={px(14)} height={px(14)} viewBox="0 0 14 14" fill="none">
             <Path d="M4 2.5 11 7l-7 4.5v-9Z" fill={colors.surface} />
           </Svg>
           <Text style={[styles.startText, { fontSize: px(18) }]}>Comenzar leccion</Text>
         </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" onPress={() => demo('Volver')} style={[styles.backTextWrap, { top: px(885), left: px(20), right: px(20) }]}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={[styles.backTextWrap, { top: px(885), left: px(20), right: px(20) }]}>
           <Text style={[styles.backText, { fontSize: px(14) }]}>Volver</Text>
         </TouchableOpacity>
       </View>

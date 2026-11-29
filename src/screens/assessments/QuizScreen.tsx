@@ -14,7 +14,7 @@ const OPTIONS = [
 ];
 
 /** Pregunta del quiz del frame `Quizz-1.png` (390x984). Las respuestas correctas no se exponen al cliente. */
-export default function QuizScreen({ route }: RootScreenProps<'Quiz'>) {
+export default function QuizScreen({ route, navigation }: RootScreenProps<'Quiz'>) {
   const review = route.params?.variant === 'review';
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
@@ -25,7 +25,7 @@ export default function QuizScreen({ route }: RootScreenProps<'Quiz'>) {
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
       <View style={[styles.canvas, { width: px(390), height: px(984) }]}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => demo('La navegación')} style={[styles.back, { left: px(18), top: px(57), width: px(38), height: px(38), borderRadius: px(19) }]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => navigation.goBack()} style={[styles.back, { left: px(18), top: px(57), width: px(38), height: px(38), borderRadius: px(19) }]}>
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none">
             <Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
@@ -88,10 +88,18 @@ export default function QuizScreen({ route }: RootScreenProps<'Quiz'>) {
         <View style={[styles.dots, { top: px(860) }]}>
           {[1, 2, 3].map((n) => <View key={n} style={[styles.dot, { backgroundColor: n === 2 ? colors.green : colors.border }]} />)}
         </View>
-        <TouchableOpacity accessibilityRole="button" onPress={() => demo('Volver')} style={[styles.secondary, { left: px(20), top: px(895), width: px(170), height: px(51), borderRadius: px(26) }]}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={[styles.secondary, { left: px(20), top: px(895), width: px(170), height: px(51), borderRadius: px(26) }]}>
           <Text style={[styles.secondaryText, { fontSize: px(15) }]}>‹ Volver</Text>
         </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" onPress={() => demo('Continuar')} style={[styles.primary, { left: px(198), top: px(895), width: px(172), height: px(51), borderRadius: px(26) }]}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() =>
+            navigation.navigate('AssessmentResult', {
+              variant: review ? 'sopa-passed' : 'lesson-passed',
+            })
+          }
+          style={[styles.primary, { left: px(198), top: px(895), width: px(172), height: px(51), borderRadius: px(26) }]}
+        >
           <Text style={[styles.primaryText, { fontSize: px(15) }]}>Continuar ›</Text>
         </TouchableOpacity>
       </View>

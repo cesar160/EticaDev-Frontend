@@ -1,5 +1,6 @@
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { useNavigation } from '@react-navigation/native';
 import BrandLogo from '../../components/common/BrandLogo';
 import BottomTabBar from '../../components/layout/BottomTabBar';
 import { colors, fontFamily, frame } from '../../theme';
@@ -33,8 +34,9 @@ const DOCS = {
 };
 
 /** Términos y aviso de privacidad, según los frames editoriales de Figma (390x950). */
-export default function LegalScreen({ route }: RootScreenProps<'Legal'>) {
+export default function LegalScreen({ route, navigation }: RootScreenProps<'Legal'>) {
   const type = route.params?.type ?? 'TERMS';
+  const otherType: 'TERMS' | 'PRIVACY_NOTICE' = type === 'TERMS' ? 'PRIVACY_NOTICE' : 'TERMS';
   const doc = DOCS[type];
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
@@ -43,7 +45,7 @@ export default function LegalScreen({ route }: RootScreenProps<'Legal'>) {
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
       <View style={[styles.canvas, { width: px(390), height: px(950) }]}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" style={[styles.back, { left: px(18), top: px(54), width: px(38), height: px(38), borderRadius: px(19) }]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => navigation.goBack()} style={[styles.back, { left: px(18), top: px(54), width: px(38), height: px(38), borderRadius: px(19) }]}>
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none"><Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
         </TouchableOpacity>
         <View style={[styles.logo, { left: px(76), top: px(61) }]}><BrandLogo scale={scale} /></View>
@@ -54,12 +56,12 @@ export default function LegalScreen({ route }: RootScreenProps<'Legal'>) {
         <Text style={[styles.caption, { left: px(20), top: px(210), fontSize: px(14) }]}>{doc.subtitle}</Text>
 
         <View style={[styles.tabs, { left: px(14), top: px(248), width: px(362), height: px(46), borderRadius: px(12) }]}>
-          <View style={[styles.tab, type === 'TERMS' && styles.tabActive, { width: px(175), height: px(38), borderRadius: px(10) }]}>
+          <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('Legal', { type: otherType })} style={[styles.tab, type === 'TERMS' && styles.tabActive, { width: px(175), height: px(38), borderRadius: px(10) }]}>
             <Text style={[styles.tabText, type === 'TERMS' && styles.tabTextActive, { fontSize: px(14) }]}>Términos</Text>
-          </View>
-          <View style={[styles.tab, type === 'PRIVACY_NOTICE' && styles.tabActive, { width: px(175), height: px(38), borderRadius: px(10) }]}>
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('Legal', { type: otherType })} style={[styles.tab, type === 'PRIVACY_NOTICE' && styles.tabActive, { width: px(175), height: px(38), borderRadius: px(10) }]}>
             <Text style={[styles.tabText, type === 'PRIVACY_NOTICE' && styles.tabTextActive, { fontSize: px(14) }]}>Privacidad</Text>
-          </View>
+          </TouchableOpacity>
         </View>
 
         <View style={[styles.meta, { left: px(20), top: px(312), right: px(20) }]}>

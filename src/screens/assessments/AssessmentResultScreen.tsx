@@ -64,7 +64,7 @@ const DATA: Record<Variant, {
 };
 
 /** Resultados de evaluación según `Quiz terminado.png`, `Desafío · Aprobado.png` y `Actividad incorrecta.png`. */
-export default function AssessmentResultScreen({ route }: RootScreenProps<'AssessmentResult'>) {
+export default function AssessmentResultScreen({ route, navigation }: RootScreenProps<'AssessmentResult'>) {
   const variant = route.params?.variant ?? 'lesson-passed';
   const data = DATA[variant];
   const { width } = useWindowDimensions();
@@ -75,7 +75,7 @@ export default function AssessmentResultScreen({ route }: RootScreenProps<'Asses
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
       <View style={[styles.canvas, { width: px(390), height: px(data.canvasHeight) }]}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => demo('La navegación')} style={[styles.back, { left: px(18), top: px(data.backTop), width: px(38), height: px(38), borderRadius: px(19) }]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => navigation.goBack()} style={[styles.back, { left: px(18), top: px(data.backTop), width: px(38), height: px(38), borderRadius: px(19) }]}>
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none">
             <Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
@@ -119,13 +119,24 @@ export default function AssessmentResultScreen({ route }: RootScreenProps<'Asses
           </View>
         </View>
 
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={data.buttonLabel} onPress={() => demo(data.buttonLabel)} style={[styles.start, { left: px(20), top: px(data.buttonTop), width: px(350), height: px(52), borderRadius: px(26) }]}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={data.buttonLabel}
+          onPress={() => {
+            if (variant === 'lesson-passed') navigation.navigate('LessonIntro');
+            else if (variant === 'level-passed') navigation.navigate('Levels');
+            else if (variant === 'failed') navigation.navigate('Quiz', { variant: 'assessment' });
+            else if (variant === 'sopa-passed' || variant === 'sopa-retry') navigation.navigate('WordSearchGame');
+            else navigation.navigate('HangmanGame');
+          }}
+          style={[styles.start, { left: px(20), top: px(data.buttonTop), width: px(350), height: px(52), borderRadius: px(26) }]}
+        >
           <Svg width={px(14)} height={px(14)} viewBox="0 0 14 14" fill="none">
             <Path d="M4 2.5 11 7l-7 4.5v-9Z" fill={colors.surface} />
           </Svg>
           <Text style={[styles.startText, { fontSize: px(18) }]}>{data.buttonLabel}</Text>
         </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" onPress={() => demo('Volver')} style={[styles.backTextWrap, { top: px(data.buttonTop + 72), left: px(20), right: px(20) }]}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate(variant.startsWith('sopa') || variant.startsWith('ahorcado') ? 'Games' : 'Levels')} style={[styles.backTextWrap, { top: px(data.buttonTop + 72), left: px(20), right: px(20) }]}>
           <Text style={[styles.backText, { fontSize: px(14) }]}>{data.backLabel ?? 'Volver'}</Text>
         </TouchableOpacity>
       </View>

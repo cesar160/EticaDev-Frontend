@@ -77,7 +77,15 @@ export default function BadgesScreen({ navigation }: RootScreenProps<'Badges'>) 
         ))}
 
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-          <BottomTabBar active="Perfil" onTab={() => undefined} />
+          <BottomTabBar
+            active="Perfil"
+            onTab={(tab) => {
+              if (tab === 'Inicio') navigation.navigate('Home');
+              else if (tab === 'Lecciones') navigation.navigate('Levels');
+              else if (tab === 'Juegos') navigation.navigate('Games');
+              else if (tab === 'Perfil') navigation.navigate('Profile');
+            }}
+          />
         </View>
       </View>
     </ScrollView>
