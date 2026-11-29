@@ -1,0 +1,114 @@
+import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import BrandLogo from '../../components/common/BrandLogo';
+import BottomTabBar from '../../components/layout/BottomTabBar';
+import { colors, fontFamily, frame } from '../../theme';
+import type { RootScreenProps } from '../../navigation/types';
+
+/** Selección de quiz de repaso del frame `Quiz selección · Minimal moderna.png` (390x857). */
+export default function QuizReviewSelectionScreen({ navigation }: RootScreenProps<'QuizReviewSelection'>) {
+  const { width } = useWindowDimensions();
+  const scale = Math.min(width, 490) / frame.referenceWidth;
+  const px = (n: number) => n * scale;
+  const demo = (what: string) => Alert.alert('Demo', `${what} se conectará a la API.`);
+
+  return (
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+      <View style={[styles.canvas, { width: px(390), height: px(857) }]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => demo('La navegación')} style={[styles.back, { left: px(18), top: px(59), width: px(38), height: px(38), borderRadius: px(19) }]}>
+          <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none">
+            <Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+          </Svg>
+        </TouchableOpacity>
+        <View style={[styles.logo, { left: px(76), top: px(66) }]}><BrandLogo scale={scale} /></View>
+        <Image source={require('../../../assets/avatar.png')} style={{ position: 'absolute', right: px(18), top: px(60), width: px(38), height: px(40), borderRadius: px(19) }} />
+
+        <Text style={[styles.title, { left: px(20), top: px(110), fontSize: px(22) }]}>Quiz de repaso</Text>
+        <Text style={[styles.subtitle, { left: px(20), top: px(138), fontSize: px(13) }]}>Responde preguntas de las lecciones que ya completaste.</Text>
+
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('Quiz', { variant: 'review' })} style={[styles.general, { left: px(14), top: px(205), width: px(362), height: px(95), borderRadius: px(20) }]}>
+          <View style={[styles.infinity, { left: px(20), top: px(22), width: px(50), height: px(50), borderRadius: px(25) }]}>
+            <Svg width={px(28)} height={px(28)} viewBox="0 0 24 24" fill="none">
+              <Path d="M8.5 12a3.5 3.5 0 1 1 3.5-3.5c0 3.5-5 7-5 3.5a3.5 3.5 0 1 0 3.5 3.5c0-3.5 5-7 5-3.5a3.5 3.5 0 1 1-3.5 3.5" stroke={colors.surface} strokeWidth={1.8} strokeLinejoin="round" />
+            </Svg>
+          </View>
+          <View style={{ marginLeft: px(82), marginTop: px(20) }}>
+            <Text style={[styles.generalTitle, { fontSize: px(17) }]}>Repaso general</Text>
+            <Text style={[styles.generalBody, { fontSize: px(13), lineHeight: px(18), marginTop: px(4) }]}>Combina preguntas de todas tus lecciones completadas.</Text>
+          </View>
+          <Svg width={px(18)} height={px(18)} viewBox="0 0 24 24" fill="none" style={{ position: 'absolute', right: px(20), top: px(38) }}>
+            <Path d="m9 5 7 7-7 7" stroke={colors.greenDeep} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+          </Svg>
+        </TouchableOpacity>
+
+        <View style={[styles.sectionRow, { left: px(20), top: px(325), right: px(20) }]}>
+          <Text style={[styles.sectionTitle, { fontSize: px(17) }]}>Por nivel</Text>
+          <Text style={[styles.sectionMeta, { fontSize: px(13) }]}>1 listo</Text>
+        </View>
+
+        {LEVELS.map((level) => (
+          <View key={level.number} style={[styles.level, { left: px(14), top: px(level.top), width: px(362), height: px(70), borderRadius: px(20), borderColor: level.available ? colors.green : colors.border, borderWidth: level.available ? 1.5 : 1 }]}>
+            <View style={[styles.number, { left: px(11), top: px(17), width: px(36), height: px(36), borderRadius: px(18), backgroundColor: level.available ? colors.mint : colors.border }]}>
+              <Text style={[styles.numberText, { fontSize: px(16), color: level.available ? colors.ink : colors.inkMuted }]}>{level.number}</Text>
+            </View>
+            <View style={{ marginLeft: px(58), marginTop: px(14) }}>
+              <Text style={[styles.levelTitle, { fontSize: px(14), color: level.available ? colors.ink : colors.inkMuted }]}>{level.title}</Text>
+              <Text style={[styles.levelBody, { fontSize: px(12), marginTop: px(3) }]}>{level.available ? '1 lección lista' : 'Sin contenido'}</Text>
+            </View>
+            {level.available ? (
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Comenzar repaso" onPress={() => navigation.navigate('Quiz', { variant: 'review' })} style={[styles.play, { right: px(14), top: px(17), width: px(86), height: px(36), borderRadius: px(18) }]}>
+                <Svg width={px(13)} height={px(13)} viewBox="0 0 14 14" fill="none">
+                  <Path d="M4 2.5 11 7l-7 4.5v-9Z" fill={colors.surface} />
+                </Svg>
+                <Text style={[styles.playText, { fontSize: px(12) }]}>Comenzar</Text>
+              </TouchableOpacity>
+            ) : (
+              <View style={[styles.lock, { right: px(20), top: px(21), width: px(28), height: px(28), borderRadius: px(14) }]}>
+                <Svg width={px(14)} height={px(14)} viewBox="0 0 24 24" fill="none">
+                  <Path d="M7 10V7.5a5 5 0 0 1 10 0V10" stroke={colors.inkMuted} strokeWidth={1.8} strokeLinecap="round" />
+                  <Path d="M5 10h14v11H5V10Z" stroke={colors.inkMuted} strokeWidth={1.8} />
+                </Svg>
+              </View>
+            )}
+          </View>
+        ))}
+
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+          <BottomTabBar active="Juegos" onTab={() => demo('La pestaña')} />
+        </View>
+      </View>
+    </ScrollView>
+  );
+}
+
+const LEVELS = [
+  { number: '1', title: 'Nivel 1 · Fundamentos éticos', available: true, top: 350 },
+  { number: '2', title: 'Nivel 2', available: false, top: 440 },
+  { number: '3', title: 'Nivel 3', available: false, top: 522 },
+  { number: '4', title: 'Nivel 4', available: false, top: 604 },
+];
+
+const styles = StyleSheet.create({
+  scroll: { flex: 1, backgroundColor: colors.background },
+  scrollContent: { alignItems: 'center' },
+  canvas: { backgroundColor: colors.background, overflow: 'hidden' },
+  back: { position: 'absolute', backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  logo: { position: 'absolute' },
+  title: { position: 'absolute', color: colors.ink, fontFamily: fontFamily.bold },
+  subtitle: { position: 'absolute', color: colors.inkMuted, fontFamily: fontFamily.regular },
+  general: { position: 'absolute', backgroundColor: '#E0F5E8' },
+  infinity: { position: 'absolute', backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center' },
+  generalTitle: { color: colors.ink, fontFamily: fontFamily.bold },
+  generalBody: { color: colors.inkMuted, fontFamily: fontFamily.regular },
+  sectionRow: { position: 'absolute', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  sectionTitle: { color: colors.heading, fontFamily: fontFamily.extrabold },
+  sectionMeta: { color: colors.inkMuted, fontFamily: fontFamily.regular },
+  level: { position: 'absolute', backgroundColor: colors.surface },
+  number: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+  numberText: { fontFamily: fontFamily.bold },
+  levelTitle: { fontFamily: fontFamily.bold },
+  levelBody: { color: colors.inkMuted, fontFamily: fontFamily.regular },
+  play: { position: 'absolute', backgroundColor: colors.ink, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  playText: { color: colors.surface, fontFamily: fontFamily.semibold },
+  lock: { position: 'absolute', backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+});
