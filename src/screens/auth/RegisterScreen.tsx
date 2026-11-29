@@ -58,10 +58,8 @@ export default function RegisterScreen() {
         <View style={StyleSheet.absoluteFill}>
           <View style={[styles.hill, { width: px(280), height: px(280), left: px(-147), top: px(84), borderRadius: px(140), backgroundColor: colors.mint }]} />
           <View style={[styles.hill, { width: px(220), height: px(280), left: px(283), top: px(84), borderRadius: px(110), backgroundColor: colors.mint }]} />
-          <View style={[styles.hill, { left: 0, right: 0, top: px(150), height: px(115), backgroundColor: colors.mint }]} />
-          <View style={[styles.hill, { width: px(260), height: px(260), left: px(-130), top: px(235), borderRadius: px(130), backgroundColor: colors.green }]} />
-          <View style={[styles.hill, { width: px(260), height: px(260), left: px(263), top: px(235), borderRadius: px(130), backgroundColor: colors.green }]} />
-          <View style={[styles.hill, { left: 0, right: 0, top: px(285), height: px(50), backgroundColor: colors.green }]} />
+          <View style={[styles.hill, { width: px(380), height: px(380), left: px(-200), top: px(235), borderRadius: px(190), backgroundColor: colors.green }]} />
+          <View style={[styles.hill, { width: px(380), height: px(380), left: px(213), top: px(235), borderRadius: px(190), backgroundColor: colors.green }]} />
           <TapiMascot
             mood="feliz"
             size={px(280)}
