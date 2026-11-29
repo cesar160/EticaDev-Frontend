@@ -4,6 +4,7 @@ import Svg, { Path } from 'react-native-svg';
 import BrandLogo from '../../components/common/BrandLogo';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame } from '../../theme';
+import type { RootScreenProps } from '../../navigation/types';
 
 const OPTIONS = [
   'Tomar decisiones responsables considerando sus consecuencias.',
@@ -13,7 +14,8 @@ const OPTIONS = [
 ];
 
 /** Pregunta del quiz del frame `Quizz-1.png` (390x984). Las respuestas correctas no se exponen al cliente. */
-export default function QuizScreen() {
+export default function QuizScreen({ route }: RootScreenProps<'Quiz'>) {
+  const review = route.params?.variant === 'review';
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
@@ -31,8 +33,8 @@ export default function QuizScreen() {
         <View style={[styles.logo, { left: px(76), top: px(64) }]}><BrandLogo scale={scale} /></View>
         <Image source={require('../../../assets/avatar.png')} style={{ position: 'absolute', right: px(18), top: px(58), width: px(38), height: px(40), borderRadius: px(19) }} />
 
-        <Text style={[styles.context, { left: px(20), top: px(109), fontSize: px(16) }]}>Actividad final</Text>
-        <Text style={[styles.caption, { left: px(20), top: px(134), fontSize: px(12) }]}>Lección 1 de 4</Text>
+        <Text style={[styles.context, { left: px(20), top: px(109), fontSize: px(16) }]}>{review ? 'Juego de repaso' : 'Actividad final'}</Text>
+        <Text style={[styles.caption, { left: px(20), top: px(134), fontSize: px(12) }]}>{review ? 'Repaso general' : 'Lección 1 de 4'}</Text>
         <View style={[styles.segments, { left: px(20), top: px(160), width: px(350) }]}>
           {[0, 1, 2, 3, 4].map((i) => (
             <View key={i} style={[styles.segment, { width: px(65), height: px(6), borderRadius: px(3), backgroundColor: i === 0 ? colors.green : colors.border }]} />
