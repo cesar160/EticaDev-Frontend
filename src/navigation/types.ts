@@ -12,6 +12,7 @@ export type RootStackParamList = {
   Levels: undefined;
   LevelDetail: { levelId: string };
   Lesson: { lessonId: string };
+  LessonIntro: undefined;
   Assessment: { sessionId: string };
   Challenge: { sessionId: string };
   Result: { resultId: string };
