@@ -25,6 +25,10 @@ import QuizScreen from './src/screens/assessments/QuizScreen';
 import AssessmentResultScreen from './src/screens/assessments/AssessmentResultScreen';
 import GamesScreen from './src/screens/games/GamesScreen';
 import QuizReviewSelectionScreen from './src/screens/games/QuizReviewSelectionScreen';
+import WordSearchGameScreen from './src/screens/games/WordSearchGameScreen';
+import HangmanGameScreen from './src/screens/games/HangmanGameScreen';
+import WordSearchSelectionScreen from './src/screens/games/WordSearchSelectionScreen';
+import HangmanSelectionScreen from './src/screens/games/HangmanSelectionScreen';
 import type { RootStackParamList } from './src/navigation/types';
 import { colors } from './src/theme';
 
@@ -57,7 +61,11 @@ export default function App() {
             <Stack.Screen name="AssessmentIntro" component={AssessmentIntroScreen} />
             <Stack.Screen name="AssessmentResult" component={AssessmentResultScreen} initialParams={{ variant: 'lesson-passed' }} />
             <Stack.Screen name="Games" component={GamesScreen} />
-            <Stack.Screen name="QuizReviewSelection" component={QuizReviewSelectionScreen} />
+            <Stack.Screen name="QuizReviewSelection" component={QuizReviewSelectionScreen} initialParams={{ kind: 'quiz' }} />
+            <Stack.Screen name="WordSearchSelection" component={WordSearchSelectionScreen} initialParams={{ kind: 'sopa' }} />
+            <Stack.Screen name="HangmanSelection" component={HangmanSelectionScreen} initialParams={{ kind: 'ahorcado' }} />
+            <Stack.Screen name="WordSearchGame" component={WordSearchGameScreen} />
+            <Stack.Screen name="HangmanGame" component={HangmanGameScreen} />
             <Stack.Screen name="Quiz" component={QuizScreen} initialParams={{ variant: 'assessment' }} />
             <Stack.Screen name="Welcome" component={WelcomeScreen} />
             <Stack.Screen name="Login" component={LoginScreen} />

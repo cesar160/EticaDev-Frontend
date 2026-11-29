@@ -5,12 +5,12 @@ import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
 
-type Variant = 'lesson-passed' | 'level-passed' | 'failed';
+type Variant = 'lesson-passed' | 'level-passed' | 'failed' | 'sopa-passed' | 'sopa-retry' | 'ahorcado-passed' | 'ahorcado-retry';
 
 const DATA: Record<Variant, {
   canvasHeight: number; cardTop: number; cardHeight: number; buttonTop: number; backTop: number;
   chip: string; title: string; body: string; chips: string[];
-  check?: string; bubble: string; mood: 'saludando' | 'animo'; buttonLabel: string;
+  check?: string; bubble: string; mood: 'saludando' | 'animo'; buttonLabel: string; backLabel?: string;
 }> = {
   'lesson-passed': {
     canvasHeight: 878, cardTop: 111, cardHeight: 549, buttonTop: 686, backTop: 56,
@@ -32,6 +32,34 @@ const DATA: Record<Variant, {
     body: 'Encontraste 3 de 5 palabras clave. Necesitas 4 de 5 para probar esta actividad y poder continuar',
     chips: ['3 aciertos', 'Sopa de letras', '-1 Energía'],
     bubble: 'Te faltan 2 palabras', mood: 'animo', buttonLabel: 'Volver a intentar',
+  },
+  'sopa-passed': {
+    canvasHeight: 878, cardTop: 111, cardHeight: 549, buttonTop: 686, backTop: 56,
+    chip: 'Repaso', title: '¡Repaso completado!',
+    body: 'Encontraste las 6 palabras. Primera victoria: +20 XP de repaso.',
+    chips: ['Sopa de letras', '+20 XP', '0 gastadas'], check: '¡Buen repaso! Sigue así',
+    bubble: '¡Excelente! Sigue repasando.', mood: 'saludando', buttonLabel: 'Jugar otra vez', backLabel: 'Volver a Juegos',
+  },
+  'sopa-retry': {
+    canvasHeight: 878, cardTop: 111, cardHeight: 549, buttonTop: 686, backTop: 56,
+    chip: 'Repaso', title: '¡Buen intento!',
+    body: 'Encontraste 2 de 6 palabras. Puedes jugar otra vez sin gastar energía.',
+    chips: ['2 palabras', 'Sopa de letras', '0 pts'],
+    bubble: '¡Vamos otra vez!', mood: 'animo', buttonLabel: 'Volver a intentar', backLabel: 'Volver a Juegos',
+  },
+  'ahorcado-passed': {
+    canvasHeight: 878, cardTop: 111, cardHeight: 549, buttonTop: 686, backTop: 56,
+    chip: 'Repaso', title: '¡Repaso completado!',
+    body: 'Adivinaste 4 de 5 palabras. Primera victoria: +20 puntos de repaso.',
+    chips: ['Ahorcado', '+20 XP', '0 gastadas'], check: '¡Buen repaso! Sigue así',
+    bubble: '¡Excelente! Sigue repasando.', mood: 'saludando', buttonLabel: 'Jugar otra vez', backLabel: 'Volver a Juegos',
+  },
+  'ahorcado-retry': {
+    canvasHeight: 878, cardTop: 111, cardHeight: 549, buttonTop: 686, backTop: 56,
+    chip: 'Repaso', title: '¡Buen intento!',
+    body: 'Adivinaste 2 de 5 palabras. Necesitas 3 para aprobar. Puedes jugar sin gastar energía.',
+    chips: ['2 palabras', 'Ahorcado', '0 pts'],
+    bubble: '¡Vamos otra vez!', mood: 'animo', buttonLabel: 'Volver a intentar', backLabel: 'Volver a Juegos',
   },
 };
 
@@ -98,7 +126,7 @@ export default function AssessmentResultScreen({ route }: RootScreenProps<'Asses
           <Text style={[styles.startText, { fontSize: px(18) }]}>{data.buttonLabel}</Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" onPress={() => demo('Volver')} style={[styles.backTextWrap, { top: px(data.buttonTop + 72), left: px(20), right: px(20) }]}>
-          <Text style={[styles.backText, { fontSize: px(14) }]}>Volver</Text>
+          <Text style={[styles.backText, { fontSize: px(14) }]}>{data.backLabel ?? 'Volver'}</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
