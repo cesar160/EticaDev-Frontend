@@ -39,6 +39,7 @@ export type RootStackParamList = {
   Consents: undefined;
   Arco: undefined;
   Offline: undefined;
+  AppState: { variant?: 'error' | 'preparing' | 'no-energy' | 'no-lessons' };
 };
 
 /** Destinos de las tabs principales según el mapa de navegación del kit. */

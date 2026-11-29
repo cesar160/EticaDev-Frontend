@@ -35,6 +35,8 @@ import BadgeDetailScreen from './src/screens/progress/BadgeDetailScreen';
 import EditNameScreen from './src/screens/profile/EditNameScreen';
 import ChangePasswordScreen from './src/screens/profile/ChangePasswordScreen';
 import DeleteAccountScreen from './src/screens/profile/DeleteAccountScreen';
+import LegalScreen from './src/screens/legal/LegalScreen';
+import StateScreen from './src/screens/system/StateScreen';
 import type { RootStackParamList } from './src/navigation/types';
 import { colors } from './src/theme';
 
@@ -79,6 +81,8 @@ export default function App() {
             <Stack.Screen name="EditName" component={EditNameScreen} />
             <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
             <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
+            <Stack.Screen name="Legal" component={LegalScreen} initialParams={{ type: 'TERMS' }} />
+            <Stack.Screen name="AppState" component={StateScreen} initialParams={{ variant: 'error' }} />
             <Stack.Screen name="Welcome" component={WelcomeScreen} />
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Register" component={RegisterScreen} />
