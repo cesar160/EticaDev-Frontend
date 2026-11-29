@@ -1,0 +1,221 @@
+import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import BrandLogo from '../../components/common/BrandLogo';
+import TapiMascot from '../../components/mascot/TapiMascot';
+import type { TapiMood } from '../../components/mascot/tapiLogic';
+import { colors, fontFamily, frame } from '../../theme';
+import type { RootScreenProps } from '../../navigation/types';
+
+type Step = 1 | 2 | 3;
+
+const CONTENT: Record<Step, {
+  height: number;
+  cardHeight: number;
+  dotsTop: number;
+  buttonsTop: number;
+  title: string;
+  paragraphs: string[];
+  example?: string;
+  ideas?: string[];
+  questionIntro?: string;
+  questions?: string[];
+  mood: TapiMood;
+  bubble: boolean;
+}> = {
+  1: {
+    height: 949, cardHeight: 605, dotsTop: 827, buttonsTop: 850,
+    title: 'Que es la etica?',
+    paragraphs: [
+      'En esta lección aprenderás que significa actuar éticamente al desarrollar software y por que tus decisiones pueden impactar a otras personas',
+      'En esta lección aprenderás que significa actuar éticamente al desarrollar software y por que tus decisiones pueden impactar a otras personas',
+    ],
+    example: 'En esta lección aprenderás que significa actuar éticamente al desarrollar software y por que tus decisiones pueden impactar.',
+    mood: 'explicando', bubble: true,
+  },
+  2: {
+    height: 1007, cardHeight: 657, dotsTop: 911, buttonsTop: 934,
+    title: 'Lo mas importante',
+    paragraphs: ['Antes de pasar a la actividad, repasa las ideas mas importantes de esta leccion'],
+    ideas: [
+      'La ética guía decisiones responsables en el desarrollo de software.',
+      'El software puede afectar a personas, organizaciones y sociedad.',
+      'La privacidad y la seguridad deben considerarse desde el diseño.',
+      'Desarrollar con responsabilidad genera confianza y calidad.',
+    ],
+    mood: 'feliz', bubble: true,
+  },
+  3: {
+    height: 1007, cardHeight: 608, dotsTop: 852, buttonsTop: 875,
+    title: 'Ejemplos de la vida',
+    paragraphs: ['Imagina que desarrollas una aplicación que recopila datos de los usuarios para ofrecer un mejor servicio.'],
+    questionIntro: 'Esto nos invita a preguntarnos:',
+    questions: [
+      '¿Es necesario recopilar estos datos?',
+      '¿Cómo se protegerá su privacidad?',
+      '¿Se usará la información de manera responsable?',
+    ],
+    mood: 'pensando', bubble: false,
+  },
+};
+
+/** Contenidos 1–3 de la lección, según los frames `Leccion 1/4/3.png`. */
+export default function LessonContentScreen({ route }: RootScreenProps<'LessonContent'>) {
+  const step = route.params?.step ?? 1;
+  const data = CONTENT[step];
+  const { width } = useWindowDimensions();
+  const scale = Math.min(width, 490) / frame.referenceWidth;
+  const px = (n: number) => n * scale;
+  const demo = (what: string) => Alert.alert('Demo', `${what} se conectará a la API.`);
+
+  return (
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+      <View style={[styles.canvas, { width: px(390), height: px(data.height) }]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => demo('La navegación')} style={[styles.back, { left: px(18), top: px(59), width: px(38), height: px(38), borderRadius: px(19) }]}>
+          <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none">
+            <Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+          </Svg>
+        </TouchableOpacity>
+        <View style={[styles.logo, { left: px(76), top: px(66) }]}><BrandLogo scale={scale} /></View>
+        <Image source={require('../../../assets/avatar.png')} style={{ position: 'absolute', right: px(18), top: px(60), width: px(38), height: px(40), borderRadius: px(19) }} />
+
+        <Text style={[styles.levelTitle, { left: px(20), top: px(113), fontSize: px(14) }]}>Nivel 1</Text>
+        <Text style={[styles.caption, { left: px(20), top: px(133), fontSize: px(12) }]}>Fundamentos Éticos</Text>
+        <Text style={[styles.caption, { right: px(20), top: px(118), fontSize: px(12) }]}>1/4 lecciones</Text>
+        <View style={[styles.track, { left: px(20), top: px(160), width: px(350), height: px(6), borderRadius: px(3) }]}>
+          <View style={{ width: '25%', height: '100%', backgroundColor: colors.green, borderRadius: px(3) }} />
+        </View>
+        <Text style={[styles.caption, { right: px(20), top: px(156), fontSize: px(11) }]}>25%</Text>
+
+        <View style={[styles.card, { left: px(14), top: px(177), width: px(362), height: px(data.cardHeight), borderRadius: px(20) }]}>
+          <View style={[styles.chip, { left: px(18), top: px(16), paddingHorizontal: px(10), paddingVertical: px(5), borderRadius: px(8) }]}>
+            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(13) }}>Leccion 1</Text>
+          </View>
+          <Text style={[styles.title, { left: px(18), top: px(57), width: px(320), fontSize: px(24), lineHeight: px(30) }]}>{data.title}</Text>
+
+          <View style={{ position: 'absolute', left: px(18), top: px(110), width: px(318) }}>
+            {data.paragraphs.map((text, i) => (
+              <Text key={i} style={[styles.body, { fontSize: px(14), lineHeight: px(20), marginBottom: px(10) }]}>{text}</Text>
+            ))}
+          </View>
+
+          {data.example && (
+            <View style={[styles.tintBox, { left: px(15), top: px(288), width: px(332), height: px(132), borderRadius: px(16), padding: px(16) }]}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: px(8) }}>
+                <IdeaIcon size={px(20)} />
+                <Text style={[styles.boxTitle, { fontSize: px(15) }]}>Ejemplo</Text>
+              </View>
+              <Text style={[styles.boxBody, { fontSize: px(13), lineHeight: px(19), marginTop: px(10) }]}>{data.example}</Text>
+            </View>
+          )}
+
+          {data.ideas && (
+            <View style={{ position: 'absolute', left: px(15), top: px(172), width: px(332), gap: px(10) }}>
+              {data.ideas.map((text) => (
+                <View key={text} style={[styles.tintBoxInline, { minHeight: px(60), borderRadius: px(16), padding: px(12), flexDirection: 'row', alignItems: 'center', gap: px(12) }]}>
+                  <CheckCircle size={px(24)} />
+                  <Text style={[styles.boxBody, { fontSize: px(13), lineHeight: px(18), flex: 1 }]}>{text}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {data.questionIntro && (
+            <View style={[styles.tintBox, { left: px(15), top: px(190), width: px(332), height: px(190), borderRadius: px(16), padding: px(16) }]}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: px(8) }}>
+                <QuestionIcon size={px(20)} />
+                <Text style={[styles.boxTitle, { fontSize: px(15) }]}>{data.questionIntro}</Text>
+              </View>
+              <View style={{ marginTop: px(12), gap: px(10) }}>
+                {data.questions?.map((q) => (
+                  <View key={q} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: px(8) }}>
+                    <View style={{ width: px(5), height: px(5), borderRadius: px(3), backgroundColor: colors.greenDeep, marginTop: px(7) }} />
+                    <Text style={[styles.boxBody, { fontSize: px(13), lineHeight: px(18), flex: 1 }]}>{q}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          <TapiMascot
+            mood={data.mood}
+            size={px(220)}
+            style={{ position: 'absolute', left: step === 1 ? px(20) : px(150), bottom: px(-16) }}
+            label="Tapi en la lección"
+          />
+          {data.bubble && (
+            <View style={[styles.bubble, { left: px(190), bottom: px(150), width: px(150), height: px(60), borderRadius: px(16) }]}>
+              <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(13), textAlign: 'center' }}>
+                Vamos a comenzar con lo básico
+              </Text>
+            </View>
+          )}
+        </View>
+
+        <View style={[styles.dots, { top: px(data.dotsTop) }]}>
+          {[1, 2, 3].map((n) => (
+            <View key={n} style={[styles.dot, { backgroundColor: n === step ? colors.green : colors.border }]} />
+          ))}
+        </View>
+
+        <TouchableOpacity accessibilityRole="button" onPress={() => demo('Volver')} style={[styles.secondary, { left: px(20), top: px(data.buttonsTop), width: px(170), height: px(51), borderRadius: px(26) }]}>
+          <Text style={[styles.secondaryText, { fontSize: px(15) }]}>‹ Volver</Text>
+        </TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" onPress={() => demo('Continuar')} style={[styles.primary, { left: px(198), top: px(data.buttonsTop), width: px(172), height: px(51), borderRadius: px(26) }]}>
+          <Text style={[styles.primaryText, { fontSize: px(15) }]}>Continuar ›</Text>
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
+  );
+}
+
+function IdeaIcon({ size }: { size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M9 18h6M10 21h4" stroke={colors.greenDeep} strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M12 2a6 6 0 0 0-3.5 10.9c.6.5.9 1.1 1 1.6h5c.1-.5.4-1.1 1-1.6A6 6 0 0 0 12 2Z" stroke={colors.greenDeep} strokeWidth={1.8} strokeLinejoin="round" />
+    </Svg>
+  );
+}
+function CheckCircle({ size }: { size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" fill={colors.mint} />
+      <Path d="m7.5 12 3 3 6-6" stroke={colors.greenDeep} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+function QuestionIcon({ size }: { size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" stroke={colors.greenDeep} strokeWidth={1.7} />
+      <Path d="M9.5 9.5a2.5 2.5 0 1 1 4.3 1.7c-.9.9-1.8 1.2-1.8 2.8" stroke={colors.greenDeep} strokeWidth={1.7} strokeLinecap="round" />
+      <Path d="M12 17.6h.01" stroke={colors.greenDeep} strokeWidth={2.2} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+const styles = StyleSheet.create({
+  scroll: { flex: 1, backgroundColor: colors.background },
+  scrollContent: { alignItems: 'center' },
+  canvas: { backgroundColor: colors.background, overflow: 'hidden' },
+  back: { position: 'absolute', backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  logo: { position: 'absolute' },
+  levelTitle: { position: 'absolute', color: colors.ink, fontFamily: fontFamily.bold },
+  caption: { position: 'absolute', color: colors.inkMuted, fontFamily: fontFamily.regular },
+  track: { position: 'absolute', backgroundColor: colors.border, overflow: 'hidden' },
+  card: { position: 'absolute', backgroundColor: colors.surface, overflow: 'hidden' },
+  chip: { position: 'absolute', backgroundColor: '#EBF8F2' },
+  title: { position: 'absolute', color: colors.ink, fontFamily: fontFamily.extrabold, letterSpacing: -0.5 },
+  body: { color: colors.inkMuted, fontFamily: fontFamily.regular },
+  tintBox: { position: 'absolute', backgroundColor: '#EBF8F2' },
+  tintBoxInline: { backgroundColor: '#EBF8F2' },
+  boxTitle: { color: colors.ink, fontFamily: fontFamily.bold },
+  boxBody: { color: colors.ink, fontFamily: fontFamily.regular },
+  bubble: { position: 'absolute', backgroundColor: '#EBF8F2', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
+  dots: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 6 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  secondary: { position: 'absolute', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  secondaryText: { color: colors.ink, fontFamily: fontFamily.semibold },
+  primary: { position: 'absolute', backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  primaryText: { color: colors.surface, fontFamily: fontFamily.semibold },
+});
