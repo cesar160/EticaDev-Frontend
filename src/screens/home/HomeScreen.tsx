@@ -80,37 +80,45 @@ export default function HomeScreen() {
           <View style={[styles.levelIcon, { left: px(11), top: px(16), width: px(36), height: px(36), borderRadius: px(18) }]}>
             <BadgeIcon size={px(20)} />
           </View>
-          <View style={{ marginLeft: px(58), marginTop: px(13), width: px(200) }}>
+          <View style={{ position: 'absolute', left: px(58), top: px(10) }}>
             <Text style={[styles.levelTitle, { fontSize: px(17) }]}>Nivel 1</Text>
             <Text style={[styles.statCaption, { fontSize: px(13) }]}>Fundamentos Éticos</Text>
-            <View style={[styles.progressTrack, { marginTop: px(8), height: px(6), borderRadius: px(3), width: px(212) }]}>
-              <View style={{ width: '25%', height: '100%', backgroundColor: colors.green, borderRadius: px(3) }} />
-            </View>
           </View>
-          <View style={{ position: 'absolute', right: px(16), top: px(14), alignItems: 'flex-end' }}>
-            <Text style={[styles.statCaption, { fontSize: px(12) }]}>1/4 lecciones</Text>
-            <Text style={[styles.statCaption, { fontSize: px(12), marginTop: px(30) }]}>25%</Text>
+          <Text style={[styles.statCaption, { position: 'absolute', right: px(16), top: px(13), fontSize: px(12) }]}>
+            1/4 lecciones
+          </Text>
+          <View style={[styles.progressTrack, { position: 'absolute', left: px(58), top: px(50), width: px(230), height: px(6), borderRadius: px(3) }]}>
+            <View style={{ width: '25%', height: '100%', backgroundColor: colors.green, borderRadius: px(3) }} />
           </View>
+          <Text style={[styles.statCaption, { position: 'absolute', right: px(16), top: px(44), fontSize: px(12) }]}>
+            25%
+          </Text>
         </View>
 
         <View style={[styles.card, { top: px(432), left: px(14), width: px(362), height: px(82), borderRadius: px(20) }]}>
-          <View style={{ marginLeft: px(15), marginTop: px(26) }}>
-            <Bolt size={px(26)} />
-            <View style={{ flexDirection: 'row', marginTop: px(10), gap: px(7) }}>
-              {[0, 1, 2].map((i) => (
-                <View key={i} style={{ width: px(24), height: px(12), borderRadius: px(6), backgroundColor: colors.green }} />
-              ))}
-              <View style={{ width: px(24), height: px(12), borderRadius: px(6), backgroundColor: colors.border }} />
-            </View>
-            <Text style={[styles.statCaption, { fontSize: px(11), marginTop: px(7) }]}> +1 en 2 h 15 min</Text>
+          <View style={{ position: 'absolute', left: px(64), top: px(9), flexDirection: 'row', alignItems: 'center', gap: px(6) }}>
+            <Text style={{ color: colors.ink, fontFamily: fontFamily.bold, fontSize: px(14) }}>Energía</Text>
+            <Info size={px(16)} />
           </View>
+          <View style={{ position: 'absolute', left: px(28), top: px(28) }}>
+            <Bolt size={px(26)} />
+          </View>
+          <View style={{ position: 'absolute', left: px(64), top: px(32), flexDirection: 'row', gap: px(8) }}>
+            {[0, 1, 2].map((i) => (
+              <View key={i} style={{ width: px(24), height: px(12), borderRadius: px(6), backgroundColor: colors.green }} />
+            ))}
+            <View style={{ width: px(24), height: px(12), borderRadius: px(6), backgroundColor: colors.border }} />
+          </View>
+          <Text style={[styles.statCaption, { position: 'absolute', left: px(64), top: px(65), fontSize: px(11) }]}>
+            +1 en 2 h 15 min
+          </Text>
           <TapiMascot
             mood="explicando"
             size={px(80)}
             style={{ position: 'absolute', left: px(214), top: px(6) }}
             label="Tapi muestra tu energía"
           />
-          <View style={[styles.energyBubble, { left: px(292), top: px(28), width: px(62), height: px(42), borderRadius: px(12) }]}>
+          <View style={[styles.energyBubble, { left: px(305), top: px(28), width: px(66), height: px(40), borderRadius: px(12) }]}>
             <Text style={[styles.energyBubbleText, { fontSize: px(11) }]}>{'Te quedan\n3 energías'}</Text>
           </View>
         </View>
@@ -176,6 +184,15 @@ function Bolt({ size }: { size: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path d="M13.5 2 4 14h6l-1.5 8L20 9h-6l-.5-7Z" fill={colors.green} />
+    </Svg>
+  );
+}
+function Info({ size }: { size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" stroke={colors.inkMuted} strokeWidth={1.7} />
+      <Path d="M12 11v5" stroke={colors.inkMuted} strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M12 7.6h.01" stroke={colors.inkMuted} strokeWidth={2.2} strokeLinecap="round" />
     </Svg>
   );
 }
