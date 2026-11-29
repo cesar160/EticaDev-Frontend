@@ -52,8 +52,8 @@ export default function LessonIntroScreen() {
 
           <TapiMascot
             mood="saludando"
-            size={px(270)}
-            style={{ position: 'absolute', left: px(58), top: px(410) }}
+            size={px(297)}
+            style={{ position: 'absolute', left: px(37), top: px(408) }}
             label="Tapi saluda al iniciar la lección"
           />
           <View style={[styles.bubble, { left: px(187), top: px(424), width: px(153), height: px(62), borderRadius: px(16) }]}>
