@@ -17,8 +17,12 @@ export type RootStackParamList = {
   Assessment: { sessionId: string };
   AssessmentIntro: undefined;
   Quiz: { variant?: 'assessment' | 'review' };
-  QuizReviewSelection: undefined;
-  AssessmentResult: { variant?: 'lesson-passed' | 'level-passed' | 'failed' };
+  QuizReviewSelection: { kind?: 'quiz' | 'sopa' | 'ahorcado' };
+  WordSearchGame: undefined;
+  HangmanGame: undefined;
+  WordSearchSelection: { kind?: 'sopa' };
+  HangmanSelection: { kind?: 'ahorcado' };
+  AssessmentResult: { variant?: 'lesson-passed' | 'level-passed' | 'failed' | 'sopa-passed' | 'sopa-retry' | 'ahorcado-passed' | 'ahorcado-retry' };
   Games: undefined;
   Challenge: { sessionId: string };
   Result: { resultId: string };
