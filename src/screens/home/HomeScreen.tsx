@@ -89,7 +89,7 @@ export default function HomeScreen() {
           </View>
           <View style={{ position: 'absolute', right: px(16), top: px(14), alignItems: 'flex-end' }}>
             <Text style={[styles.statCaption, { fontSize: px(12) }]}>1/4 lecciones</Text>
-            <Text style={[styles.statCaption, { fontSize: px(12), marginTop: px(40) }]}>25%</Text>
+            <Text style={[styles.statCaption, { fontSize: px(12), marginTop: px(30) }]}>25%</Text>
           </View>
         </View>
 
@@ -115,8 +115,8 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <View style={[styles.sectionRow, { top: px(538), left: px(14), right: px(14) }]}>
-          <Text style={[styles.sectionTitle, { fontSize: px(17) }]}>Lección actual</Text>
+        <View style={[styles.sectionRow, { top: px(532), left: px(14), right: px(14) }]}>
+          <Text style={[styles.sectionInlineTitle, { fontSize: px(17) }]}>Lección actual</Text>
           <TouchableOpacity accessibilityRole="button" onPress={() => demo('El nivel completo')}>
             <Text style={[styles.sectionLink, { fontSize: px(12) }]}>Ver nivel completo ›</Text>
           </TouchableOpacity>
@@ -130,10 +130,10 @@ export default function HomeScreen() {
             <View style={[styles.lessonNumber, { left: px(11), top: px(15), width: px(36), height: px(36), borderRadius: px(18), backgroundColor: i === 0 ? colors.mint : colors.border }]}>
               <Text style={[styles.lessonNumberText, { fontSize: px(16), color: i === 0 ? colors.ink : colors.inkMuted }]}>{lesson.number}</Text>
             </View>
-            <View style={{ marginLeft: px(58), marginTop: px(11), width: px(215) }}>
-              <Text style={[styles.lessonTitle, { fontSize: px(15) }]}>{lesson.title}</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: px(4), gap: px(4) }}>
-                <Clock size={px(13)} />
+            <View style={{ marginLeft: px(58), marginTop: px(9), width: px(210) }}>
+              <Text style={[styles.lessonTitle, { fontSize: px(14), lineHeight: px(17) }]}>{lesson.title}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: px(2), gap: px(4) }}>
+                <Clock size={px(12)} />
                 <Text style={[styles.statCaption, { fontSize: px(12) }]}>5 min</Text>
               </View>
             </View>
@@ -234,6 +234,7 @@ const styles = StyleSheet.create({
   heroTitle: { color: colors.ink, fontFamily: fontFamily.extrabold, letterSpacing: -0.5 },
   heroSubtitle: { color: colors.inkMuted, fontFamily: fontFamily.regular },
   sectionTitle: { position: 'absolute', color: colors.heading, fontFamily: fontFamily.extrabold },
+  sectionInlineTitle: { color: colors.heading, fontFamily: fontFamily.extrabold },
   sectionRow: { position: 'absolute', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sectionLink: { color: colors.ink, fontFamily: fontFamily.semibold },
   card: { position: 'absolute', backgroundColor: colors.surface },
