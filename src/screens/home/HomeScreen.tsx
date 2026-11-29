@@ -118,7 +118,7 @@ export default function HomeScreen() {
             style={{ position: 'absolute', left: px(214), top: px(6) }}
             label="Tapi muestra tu energía"
           />
-          <View style={[styles.energyBubble, { left: px(305), top: px(28), width: px(66), height: px(40), borderRadius: px(12) }]}>
+          <View style={[styles.energyBubble, { left: px(290), top: px(28), width: px(66), height: px(40), borderRadius: px(12) }]}>
             <Text style={[styles.energyBubbleText, { fontSize: px(11) }]}>{'Te quedan\n3 energías'}</Text>
           </View>
         </View>
