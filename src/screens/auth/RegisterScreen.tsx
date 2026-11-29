@@ -131,7 +131,7 @@ export default function RegisterScreen() {
             </Text>
             <TouchableOpacity
               accessibilityRole="link"
-              onPress={() => Alert.alert('Demo', 'Los documentos legales se cargarán desde la API.')}
+              onPress={() => navigation.navigate('Legal', { type: 'TERMS' })}
             >
               <Text style={[styles.legalLink, { fontSize: px(12.5), lineHeight: px(18) }]}>
                 Consultar ambos documentos
@@ -146,9 +146,7 @@ export default function RegisterScreen() {
             width={px(268)}
             height={px(56)}
             fontSize={px(19)}
-            onPress={() =>
-              Alert.alert('Demo', 'El registro se conectará a Spring Boot; aún no se crea una cuenta real.')
-            }
+            onPress={() => navigation.navigate('Home')}
           />
         </View>
 

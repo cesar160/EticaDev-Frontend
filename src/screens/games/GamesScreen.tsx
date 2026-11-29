@@ -1,12 +1,15 @@
 import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
+import { useNavigation } from '@react-navigation/native';
 import BrandLogo from '../../components/common/BrandLogo';
 import BottomTabBar from '../../components/layout/BottomTabBar';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame } from '../../theme';
+import type { RootScreenProps } from '../../navigation/types';
 
 /** Selector de juegos del frame `Juegos.png` (390x857). */
 export default function GamesScreen() {
+  const navigation = useNavigation<RootScreenProps<'Games'>['navigation']>();
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
@@ -21,7 +24,7 @@ export default function GamesScreen() {
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
       <View style={[styles.canvas, { width: px(390), height: px(857) }]}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => demo('La navegación')} style={[styles.back, { left: px(18), top: px(59), width: px(38), height: px(38), borderRadius: px(19) }]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => navigation.goBack()} style={[styles.back, { left: px(18), top: px(59), width: px(38), height: px(38), borderRadius: px(19) }]}>
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none">
             <Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
@@ -45,7 +48,16 @@ export default function GamesScreen() {
         <Text style={[styles.sectionTitle, { left: px(20), top: px(306), fontSize: px(17) }]}>Elige un tipo de juego</Text>
 
         {games.map((game) => (
-          <TouchableOpacity key={game.title} accessibilityRole="button" onPress={() => demo(game.title)} style={[styles.gameCard, { left: px(14), top: px(game.top), width: px(362), height: px(100), borderRadius: px(20) }]}>
+          <TouchableOpacity
+            key={game.title}
+            accessibilityRole="button"
+            onPress={() => {
+              if (game.title === 'Quiz') navigation.navigate('QuizReviewSelection', { kind: 'quiz' });
+              else if (game.title === 'Sopa de letras') navigation.navigate('WordSearchSelection', {});
+              else navigation.navigate('HangmanSelection', {});
+            }}
+            style={[styles.gameCard, { left: px(14), top: px(game.top), width: px(362), height: px(100), borderRadius: px(20) }]}
+          >
             <View style={[styles.iconBox, { left: px(16), top: px(22), width: px(56), height: px(56), borderRadius: px(16) }]}>
               <GameIcon kind={game.icon} size={px(28)} />
             </View>
@@ -62,7 +74,14 @@ export default function GamesScreen() {
         ))}
 
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-          <BottomTabBar active="Juegos" onTab={() => demo('La pestaña')} />
+          <BottomTabBar
+            active="Juegos"
+            onTab={(tab) => {
+              if (tab === 'Inicio') navigation.navigate('Home');
+              else if (tab === 'Lecciones') navigation.navigate('Levels');
+              else if (tab === 'Perfil') navigation.navigate('Profile');
+            }}
+          />
         </View>
       </View>
     </ScrollView>

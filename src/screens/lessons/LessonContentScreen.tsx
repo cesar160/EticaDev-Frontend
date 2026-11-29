@@ -59,7 +59,7 @@ const CONTENT: Record<Step, {
 };
 
 /** Contenidos 1–3 de la lección, según los frames `Leccion 1/4/3.png`. */
-export default function LessonContentScreen({ route }: RootScreenProps<'LessonContent'>) {
+export default function LessonContentScreen({ route, navigation }: RootScreenProps<'LessonContent'>) {
   const step = route.params?.step ?? 1;
   const data = CONTENT[step];
   const { width } = useWindowDimensions();
@@ -70,7 +70,7 @@ export default function LessonContentScreen({ route }: RootScreenProps<'LessonCo
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
       <View style={[styles.canvas, { width: px(390), height: px(data.height) }]}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => demo('La navegación')} style={[styles.back, { left: px(18), top: px(59), width: px(38), height: px(38), borderRadius: px(19) }]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => navigation.goBack()} style={[styles.back, { left: px(18), top: px(59), width: px(38), height: px(38), borderRadius: px(19) }]}>
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none">
             <Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
@@ -157,10 +157,17 @@ export default function LessonContentScreen({ route }: RootScreenProps<'LessonCo
           ))}
         </View>
 
-        <TouchableOpacity accessibilityRole="button" onPress={() => demo('Volver')} style={[styles.secondary, { left: px(20), top: px(data.buttonsTop), width: px(170), height: px(51), borderRadius: px(26) }]}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={[styles.secondary, { left: px(20), top: px(data.buttonsTop), width: px(170), height: px(51), borderRadius: px(26) }]}>
           <Text style={[styles.secondaryText, { fontSize: px(15) }]}>‹ Volver</Text>
         </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" onPress={() => demo('Continuar')} style={[styles.primary, { left: px(198), top: px(data.buttonsTop), width: px(172), height: px(51), borderRadius: px(26) }]}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => {
+            if (step < 3) navigation.navigate('LessonContent', { step: (step + 1) as 1 | 2 | 3 });
+            else navigation.navigate('AssessmentIntro');
+          }}
+          style={[styles.primary, { left: px(198), top: px(data.buttonsTop), width: px(172), height: px(51), borderRadius: px(26) }]}
+        >
           <Text style={[styles.primaryText, { fontSize: px(15) }]}>Continuar ›</Text>
         </TouchableOpacity>
       </View>

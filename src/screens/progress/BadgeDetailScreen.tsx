@@ -1,12 +1,15 @@
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { useNavigation } from '@react-navigation/native';
 import BrandLogo from '../../components/common/BrandLogo';
 import BottomTabBar from '../../components/layout/BottomTabBar';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame } from '../../theme';
+import type { RootScreenProps } from '../../navigation/types';
 
 /** Detalle de insignia del frame `Detalle de insignia · Primer paso.png` (390x950). */
 export default function BadgeDetailScreen() {
+  const navigation = useNavigation<RootScreenProps<'BadgeDetail'>['navigation']>();
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
@@ -52,12 +55,20 @@ export default function BadgeDetailScreen() {
           <TapiMascot mood="insignia" size={px(80)} style={{ position: 'absolute', right: px(6), top: px(-6) }} label="Tapi con la insignia" />
         </View>
 
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver a insignias" style={[styles.button, { left: px(20), top: px(812), width: px(350), height: px(52), borderRadius: px(26) }]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver a insignias" onPress={() => navigation.navigate('Badges')} style={[styles.button, { left: px(20), top: px(812), width: px(350), height: px(52), borderRadius: px(26) }]}>
           <Text style={{ color: colors.surface, fontFamily: fontFamily.semibold, fontSize: px(16) }}>Volver a insignias</Text>
         </TouchableOpacity>
 
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-          <BottomTabBar active="Perfil" onTab={() => undefined} />
+          <BottomTabBar
+            active="Perfil"
+            onTab={(tab) => {
+              if (tab === 'Inicio') navigation.navigate('Home');
+              else if (tab === 'Lecciones') navigation.navigate('Levels');
+              else if (tab === 'Juegos') navigation.navigate('Games');
+              else if (tab === 'Perfil') navigation.navigate('Profile');
+            }}
+          />
         </View>
       </View>
     </ScrollView>

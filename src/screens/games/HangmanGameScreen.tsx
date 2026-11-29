@@ -71,7 +71,7 @@ export default function HangmanGameScreen({ navigation }: RootScreenProps<'Hangm
         <View style={[styles.dots, { top: px(920) }]}>
           {[1, 2, 3].map((n) => <View key={n} style={[styles.dot, { backgroundColor: n === 2 ? colors.green : colors.border }]} />)}
         </View>
-        <TouchableOpacity accessibilityRole="button" style={[styles.secondary, { left: px(20), top: px(952), width: px(170), height: px(51), borderRadius: px(26) }]}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={[styles.secondary, { left: px(20), top: px(952), width: px(170), height: px(51), borderRadius: px(26) }]}>
           <Text style={[styles.secondaryText, { fontSize: px(15) }]}>‹ Volver</Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('AssessmentResult', { variant: 'ahorcado-passed' })} style={[styles.primary, { left: px(198), top: px(952), width: px(172), height: px(51), borderRadius: px(26) }]}>

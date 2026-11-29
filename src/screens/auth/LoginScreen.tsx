@@ -99,12 +99,7 @@ export default function LoginScreen() {
             width={px(268)}
             height={px(56)}
             fontSize={px(19)}
-            onPress={() =>
-              Alert.alert(
-                'Demo',
-                'El inicio de sesión se conectará a Spring Boot; aún no hay sesión real.',
-              )
-            }
+            onPress={() => navigation.navigate('Home')}
           />
         </View>
 

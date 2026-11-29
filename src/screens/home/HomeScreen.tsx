@@ -1,13 +1,16 @@
 import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { useNavigation } from '@react-navigation/native';
 import BrandLogo from '../../components/common/BrandLogo';
 import BottomTabBar, { type TabKey } from '../../components/layout/BottomTabBar';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily } from '../../theme';
 import { frame } from '../../theme';
+import type { RootScreenProps } from '../../navigation/types';
 
 /** Home de Figma (Menu.png, 390x950). Los datos mostrados son de ejemplo hasta conectar GET /home. */
 export default function HomeScreen() {
+  const navigation = useNavigation<RootScreenProps<'Home'>['navigation']>();
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
@@ -21,7 +24,7 @@ export default function HomeScreen() {
       <View style={[styles.canvas, { width: canvasWidth, height: canvasHeight }]}>
         <View style={[styles.header, { top: px(14), left: px(22), right: px(18) }]}>
           <BrandLogo scale={scale} />
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Mi perfil" onPress={() => demo('El perfil')}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Mi perfil" onPress={() => navigation.navigate('Profile')}>
             <Image source={require('../../../assets/avatar.png')} style={{ width: px(38), height: px(40), borderRadius: px(19) }} />
           </TouchableOpacity>
         </View>
@@ -48,7 +51,7 @@ export default function HomeScreen() {
 
         <Text style={[styles.sectionTitle, { top: px(222), left: px(14), fontSize: px(17) }]}>Tu progreso</Text>
         <View style={[styles.card, { top: px(245), left: px(14), width: px(362), height: px(101), borderRadius: px(20) }]}>
-          <TouchableOpacity accessibilityRole="button" onPress={() => demo('El detalle del progreso')} style={[styles.cardLink, { top: px(18), right: px(16) }]}>
+          <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('Badges')} style={[styles.cardLink, { top: px(18), right: px(16) }]}>
             <Text style={{ fontSize: px(12), color: colors.inkMuted, fontFamily: fontFamily.regular }}>Ver detalles</Text>
             <Chevron size={px(12)} />
           </TouchableOpacity>
@@ -125,7 +128,7 @@ export default function HomeScreen() {
 
         <View style={[styles.sectionRow, { top: px(532), left: px(14), right: px(14) }]}>
           <Text style={[styles.sectionInlineTitle, { fontSize: px(17) }]}>Lección actual</Text>
-          <TouchableOpacity accessibilityRole="button" onPress={() => demo('El nivel completo')}>
+          <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('Levels')}>
             <Text style={[styles.sectionLink, { fontSize: px(12) }]}>Ver nivel completo ›</Text>
           </TouchableOpacity>
         </View>
@@ -146,7 +149,7 @@ export default function HomeScreen() {
               </View>
             </View>
             {i === 0 ? (
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Comenzar lección" onPress={() => demo('La lección')} style={[styles.play, { right: px(14), top: px(15), width: px(86), height: px(36), borderRadius: px(18) }]}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Comenzar lección" onPress={() => navigation.navigate('LessonIntro')} style={[styles.play, { right: px(14), top: px(15), width: px(86), height: px(36), borderRadius: px(18) }]}>
                 <Play size={px(13)} />
                 <Text style={[styles.playText, { fontSize: px(12) }]}>Comenzar</Text>
               </TouchableOpacity>
@@ -159,7 +162,14 @@ export default function HomeScreen() {
         ))}
 
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-          <BottomTabBar active="Inicio" onTab={(tab: TabKey) => demo(`La pestaña ${tab}`)} />
+          <BottomTabBar
+            active="Inicio"
+            onTab={(tab: TabKey) => {
+              if (tab === 'Lecciones') navigation.navigate('Levels');
+              else if (tab === 'Juegos') navigation.navigate('Games');
+              else if (tab === 'Perfil') navigation.navigate('Profile');
+            }}
+          />
         </View>
       </View>
     </ScrollView>

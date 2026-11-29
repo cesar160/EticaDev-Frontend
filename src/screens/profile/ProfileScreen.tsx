@@ -15,7 +15,7 @@ export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-      <View style={[styles.canvas, { width: px(390), height: px(950) }]}>
+      <View style={[styles.canvas, { width: px(390), height: px(1045) }]}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => demo('La navegación')} style={[styles.back, { left: px(18), top: px(54), width: px(38), height: px(38), borderRadius: px(19) }]}>
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none"><Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
         </TouchableOpacity>
@@ -106,8 +106,31 @@ export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>
           </TouchableOpacity>
         </View>
 
+        <Text style={[styles.sectionTitle, { position: 'absolute', left: px(20), top: px(874), fontSize: px(17) }]}>Legal y cuenta</Text>
+        <View style={[styles.card, { left: px(14), top: px(904), width: px(362), height: px(120), borderRadius: px(20) }]}>
+          <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('Legal', { type: 'TERMS' })} style={[styles.rowItem, { top: px(10), left: px(16), right: px(16) }]}>
+            <Text style={[styles.sectionTitle, { fontSize: px(14) }]}>Términos y condiciones</Text>
+            <Text style={[styles.caption, { fontSize: px(16), marginLeft: 'auto' }]}>›</Text>
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('Legal', { type: 'PRIVACY_NOTICE' })} style={[styles.rowItem, { top: px(50), left: px(16), right: px(16) }]}>
+            <Text style={[styles.sectionTitle, { fontSize: px(14) }]}>Aviso de privacidad</Text>
+            <Text style={[styles.caption, { fontSize: px(16), marginLeft: 'auto' }]}>›</Text>
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('DeleteAccount')} style={[styles.rowItem, { top: px(90), left: px(16), right: px(16) }]}>
+            <Text style={[styles.sectionTitle, { fontSize: px(14), color: '#C0392B' }]}>Eliminar cuenta</Text>
+            <Text style={[styles.caption, { fontSize: px(16), marginLeft: 'auto' }]}>›</Text>
+          </TouchableOpacity>
+        </View>
+
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-          <BottomTabBar active="Perfil" onTab={(tab) => (tab === 'Perfil' ? undefined : demo(`La pestaña ${tab}`))} />
+          <BottomTabBar
+            active="Perfil"
+            onTab={(tab) => {
+              if (tab === 'Inicio') navigation.navigate('Home');
+              else if (tab === 'Lecciones') navigation.navigate('Levels');
+              else if (tab === 'Juegos') navigation.navigate('Games');
+            }}
+          />
         </View>
       </View>
     </ScrollView>

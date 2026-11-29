@@ -1,11 +1,14 @@
 import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { useNavigation } from '@react-navigation/native';
 import BrandLogo from '../../components/common/BrandLogo';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame } from '../../theme';
+import type { RootScreenProps } from '../../navigation/types';
 
 /** Introducción de lección del frame `Leccion.png` (390x949). */
 export default function LessonIntroScreen() {
+  const navigation = useNavigation<RootScreenProps<'LessonIntro'>['navigation']>();
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
@@ -17,7 +20,7 @@ export default function LessonIntroScreen() {
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel="Volver"
-          onPress={() => demo('La navegación hacia atrás')}
+          onPress={() => navigation.goBack()}
           style={[styles.back, { left: px(18), top: px(54), width: px(38), height: px(38), borderRadius: px(19) }]}
         >
           <PathArrow />
@@ -69,7 +72,7 @@ export default function LessonIntroScreen() {
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel="Comenzar leccion"
-          onPress={() => demo('La actividad de la lección')}
+          onPress={() => navigation.navigate('LessonContent', { step: 1 })}
           style={[styles.start, { left: px(20), top: px(815), width: px(350), height: px(53), borderRadius: px(26) }]}
         >
           <Svg width={px(14)} height={px(14)} viewBox="0 0 14 14" fill="none">
@@ -77,7 +80,7 @@ export default function LessonIntroScreen() {
           </Svg>
           <Text style={[styles.startText, { fontSize: px(18) }]}>Comenzar leccion</Text>
         </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" onPress={() => demo('Volver')} style={[styles.backTextWrap, { top: px(885), left: px(20), right: px(20) }]}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={[styles.backTextWrap, { top: px(885), left: px(20), right: px(20) }]}>
           <Text style={[styles.backText, { fontSize: px(14) }]}>Volver</Text>
         </TouchableOpacity>
       </View>
