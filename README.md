@@ -1,10 +1,10 @@
 # ÉticaDev móvil
 
-Primer flujo de la aplicación educativa en React Native, con Expo SDK 54 y TypeScript. Las ilustraciones de Tapi y los elementos gráficos proceden de los frames de Figma de bienvenida, inicio de sesión y registro.
+Primer flujo de la aplicación educativa en React Native, con Expo SDK 58 y TypeScript. Las ilustraciones de Tapi y los elementos gráficos proceden de los frames de Figma de bienvenida, inicio de sesión y registro.
 
 ## Desarrollo
 
-Con Node.js 20.19.4 o posterior y un emulador Android configurado:
+Con Node.js 22.13 o posterior (Expo SDK 58) y un emulador Android configurado:
 
 ```sh
 npm ci

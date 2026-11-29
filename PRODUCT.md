@@ -8,7 +8,7 @@ android
 
 ## Stack
 
-React Native con Expo SDK ~54, React Native 0.81, React 19 y TypeScript ~5.9. Navegación propuesta: React Navigation (native-stack + bottom-tabs), de forma gradual. La app consume únicamente la API REST de Spring Boot.
+React Native con Expo SDK 58, React Native 0.88, React 19.3 y TypeScript 6. Navegación propuesta: React Navigation (native-stack + bottom-tabs), de forma gradual. La app consume únicamente la API REST de Spring Boot.
 
 ## Users
 
