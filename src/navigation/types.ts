@@ -16,6 +16,7 @@ export type RootStackParamList = {
   LessonContent: { step?: 1 | 2 | 3 };
   Assessment: { sessionId: string };
   AssessmentIntro: undefined;
+  Quiz: undefined;
   Challenge: { sessionId: string };
   Result: { resultId: string };
   GameOptions: undefined;
