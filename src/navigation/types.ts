@@ -1,0 +1,48 @@
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { CompositeScreenProps } from '@react-navigation/native';
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+
+/** Rutas del stack raíz. Solo se añade una ruta cuando su vista existe. */
+export type RootStackParamList = {
+  Foundation: undefined;
+  Welcome: undefined;
+  Login: undefined;
+  Register: undefined;
+  Home: undefined;
+  LevelDetail: { levelId: string };
+  Lesson: { lessonId: string };
+  Assessment: { sessionId: string };
+  Challenge: { sessionId: string };
+  Result: { resultId: string };
+  GameOptions: undefined;
+  GameSession: { sessionId: string };
+  Progress: undefined;
+  Badges: undefined;
+  BadgeDetail: { badgeId: string };
+  Profile: undefined;
+  EditName: undefined;
+  ChangePassword: undefined;
+  DeleteAccount: undefined;
+  Legal: { type: 'TERMS' | 'PRIVACY_NOTICE' };
+  Consents: undefined;
+  Arco: undefined;
+  Offline: undefined;
+};
+
+/** Destinos de las tabs principales según el mapa de navegación del kit. */
+export type MainTabParamList = {
+  Home: undefined;
+  Levels: undefined;
+  Games: undefined;
+  Progress: undefined;
+  Profile: undefined;
+};
+
+export type RootScreenProps<T extends keyof RootStackParamList> =
+  NativeStackScreenProps<RootStackParamList, T>;
+
+export type TabScreenProps<T extends keyof MainTabParamList> =
+  CompositeScreenProps<
+    BottomTabScreenProps<MainTabParamList, T>,
+    NativeStackScreenProps<RootStackParamList>
+  >;
