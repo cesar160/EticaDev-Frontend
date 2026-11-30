@@ -1,4 +1,4 @@
-import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import BrandLogo from '../../components/common/BrandLogo';
 import TapiMascot from '../../components/mascot/TapiMascot';
@@ -65,7 +65,6 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
-  const demo = (what: string) => Alert.alert('Demo', `${what} se conectará a la API.`);
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
@@ -88,7 +87,7 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
 
         <View style={[styles.card, { left: px(14), top: px(177), width: px(362), height: px(data.cardHeight), borderRadius: px(20) }]}>
           <View style={[styles.chip, { left: px(18), top: px(16), paddingHorizontal: px(10), paddingVertical: px(5), borderRadius: px(8) }]}>
-            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(13) }}>Leccion 1</Text>
+            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(13) }}>Lección 1</Text>
           </View>
           <Text style={[styles.title, { left: px(18), top: px(57), width: px(320), fontSize: px(24), lineHeight: px(30) }]}>{data.title}</Text>
 
@@ -163,7 +162,7 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
         <TouchableOpacity
           accessibilityRole="button"
           onPress={() => {
-            if (step < 3) navigation.navigate('LessonContent', { step: (step + 1) as 1 | 2 | 3 });
+            if (step < 3) navigation.push('LessonContent', { step: (step + 1) as 1 | 2 | 3 });
             else navigation.navigate('AssessmentIntro');
           }}
           style={[styles.primary, { left: px(198), top: px(data.buttonsTop), width: px(172), height: px(51), borderRadius: px(26) }]}

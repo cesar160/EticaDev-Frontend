@@ -1,23 +1,28 @@
-import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import BrandLogo from '../../components/common/BrandLogo';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
 
-type Variant = 'lesson-passed' | 'level-passed' | 'failed' | 'sopa-passed' | 'sopa-retry' | 'ahorcado-passed' | 'ahorcado-retry';
+type Variant = 'quiz-review' | 'lesson-passed' | 'level-passed' | 'failed' | 'sopa-passed' | 'sopa-retry' | 'ahorcado-passed' | 'ahorcado-retry';
 
 const DATA: Record<Variant, {
   canvasHeight: number; cardTop: number; cardHeight: number; buttonTop: number; backTop: number;
   chip: string; title: string; body: string; chips: string[];
   check?: string; bubble: string; mood: 'saludando' | 'animo'; buttonLabel: string; backLabel?: string;
 }> = {
+  'quiz-review': {
+    canvasHeight: 878, cardTop: 111, cardHeight: 549, buttonTop: 686, backTop: 56,
+    chip: 'Repaso', title: 'Fin del quiz de muestra', body: 'Has recorrido el ejemplo de una pregunta de repaso.',
+    chips: ['Quiz', 'Demo'], bubble: '¡Sigue practicando!', mood: 'saludando', buttonLabel: 'Jugar otra vez', backLabel: 'Volver a Juegos',
+  },
   'lesson-passed': {
     canvasHeight: 878, cardTop: 111, cardHeight: 549, buttonTop: 686, backTop: 56,
     chip: 'Quiz', title: '¡Actividad completada!',
     body: 'Has completado el quiz con éxito. Ahora puedes continuar con la siguiente lección.',
-    chips: ['Quiz', '+1100 XP', '0 gasto'], check: 'Siguiente lección desbloqueada',
-    bubble: '¡Muy bien! Sigamos aprendiendo.', mood: 'saludando', buttonLabel: 'Comenzar leccion',
+    chips: ['Quiz', '+100 XP', '0 gasto'], check: 'Siguiente lección desbloqueada',
+    bubble: '¡Muy bien! Sigamos aprendiendo.', mood: 'saludando', buttonLabel: 'Comenzar lección',
   },
   'level-passed': {
     canvasHeight: 878, cardTop: 111, cardHeight: 549, buttonTop: 686, backTop: 56,
@@ -28,8 +33,8 @@ const DATA: Record<Variant, {
   },
   failed: {
     canvasHeight: 834, cardTop: 106, cardHeight: 520, buttonTop: 657, backTop: 56,
-    chip: 'Leccion 1', title: '¡Casi lo logras!',
-    body: 'Encontraste 3 de 5 palabras clave. Necesitas 4 de 5 para probar esta actividad y poder continuar',
+    chip: 'Lección 1', title: '¡Casi lo logras!',
+    body: 'Encontraste 3 de 5 palabras clave. Necesitas 4 de 5 para aprobar esta actividad y poder continuar',
     chips: ['3 aciertos', 'Sopa de letras', '-1 Energía'],
     bubble: 'Te faltan 2 palabras', mood: 'animo', buttonLabel: 'Volver a intentar',
   },
@@ -70,7 +75,6 @@ export default function AssessmentResultScreen({ route, navigation }: RootScreen
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
-  const demo = (what: string) => Alert.alert('Demo', `${what} se conectará a la API.`);
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
@@ -123,7 +127,8 @@ export default function AssessmentResultScreen({ route, navigation }: RootScreen
           accessibilityRole="button"
           accessibilityLabel={data.buttonLabel}
           onPress={() => {
-            if (variant === 'lesson-passed') navigation.navigate('LessonIntro');
+            if (variant === 'quiz-review') navigation.replace('Quiz', { variant: 'review' });
+            else if (variant === 'lesson-passed') navigation.navigate('LessonIntro');
             else if (variant === 'level-passed') navigation.navigate('Levels');
             else if (variant === 'failed') navigation.navigate('Quiz', { variant: 'assessment' });
             else if (variant === 'sopa-passed' || variant === 'sopa-retry') navigation.navigate('WordSearchGame');
@@ -136,7 +141,7 @@ export default function AssessmentResultScreen({ route, navigation }: RootScreen
           </Svg>
           <Text style={[styles.startText, { fontSize: px(18) }]}>{data.buttonLabel}</Text>
         </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate(variant.startsWith('sopa') || variant.startsWith('ahorcado') ? 'Games' : 'Levels')} style={[styles.backTextWrap, { top: px(data.buttonTop + 72), left: px(20), right: px(20) }]}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate(variant === 'quiz-review' || variant.startsWith('sopa') || variant.startsWith('ahorcado') ? 'Games' : 'Levels')} style={[styles.backTextWrap, { top: px(data.buttonTop + 72), left: px(20), right: px(20) }]}>
           <Text style={[styles.backText, { fontSize: px(14) }]}>{data.backLabel ?? 'Volver'}</Text>
         </TouchableOpacity>
       </View>

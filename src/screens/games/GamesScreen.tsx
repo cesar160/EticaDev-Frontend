@@ -1,8 +1,8 @@
-import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { useNavigation } from '@react-navigation/native';
 import BrandLogo from '../../components/common/BrandLogo';
-import BottomTabBar from '../../components/layout/BottomTabBar';
+import TabScreenLayout from '../../components/layout/TabScreenLayout';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
@@ -13,7 +13,6 @@ export default function GamesScreen() {
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
-  const demo = (what: string) => Alert.alert('Demo', `${what} se conectará a la API.`);
 
   const games = [
     { title: 'Quiz', description: 'Preguntas rápidas para repasar tus conocimientos', icon: 'quiz' as const, top: 334 },
@@ -22,8 +21,8 @@ export default function GamesScreen() {
   ];
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-      <View style={[styles.canvas, { width: px(390), height: px(857) }]}>
+    <TabScreenLayout active="Juegos">
+      <View style={[styles.canvas, { width: px(390), height: px(809) }]}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => navigation.goBack()} style={[styles.back, { left: px(18), top: px(59), width: px(38), height: px(38), borderRadius: px(19) }]}>
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none">
             <Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
@@ -73,18 +72,8 @@ export default function GamesScreen() {
           </TouchableOpacity>
         ))}
 
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-          <BottomTabBar
-            active="Juegos"
-            onTab={(tab) => {
-              if (tab === 'Inicio') navigation.navigate('Home');
-              else if (tab === 'Lecciones') navigation.navigate('Levels');
-              else if (tab === 'Perfil') navigation.navigate('Profile');
-            }}
-          />
-        </View>
       </View>
-    </ScrollView>
+    </TabScreenLayout>
   );
 }
 
@@ -117,8 +106,6 @@ function GameIcon({ kind, size }: { kind: 'quiz' | 'sopa' | 'ahorcado'; size: nu
 }
 
 const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: colors.background },
-  scrollContent: { alignItems: 'center' },
   canvas: { backgroundColor: colors.background, overflow: 'hidden' },
   back: { position: 'absolute', backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   logo: { position: 'absolute' },
