@@ -15,7 +15,7 @@ export default function TabScreenLayout({ active, children }: { active: TabKey; 
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         {children}
       </ScrollView>
-      <BottomTabBar active={active} onTab={tab => navigation.navigate(destinations[tab])} />
+      <BottomTabBar active={active} onTab={tab => navigation.navigate(destinations[tab], undefined, { pop: true })} />
     </SafeAreaView>
   );
 }
