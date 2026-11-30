@@ -1,8 +1,8 @@
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { useNavigation } from '@react-navigation/native';
+
 import BrandLogo from '../../components/common/BrandLogo';
-import BottomTabBar from '../../components/layout/BottomTabBar';
+
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
 
@@ -36,15 +36,15 @@ const DOCS = {
 /** Términos y aviso de privacidad, según los frames editoriales de Figma (390x950). */
 export default function LegalScreen({ route, navigation }: RootScreenProps<'Legal'>) {
   const type = route.params?.type ?? 'TERMS';
-  const otherType: 'TERMS' | 'PRIVACY_NOTICE' = type === 'TERMS' ? 'PRIVACY_NOTICE' : 'TERMS';
   const doc = DOCS[type];
+  const published = route.params.documents?.find(item => item.type === type);
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-      <View style={[styles.canvas, { width: px(390), height: px(950) }]}>
+      <View style={[styles.canvas, { width: px(390), minHeight: px(950) }]}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => navigation.goBack()} style={[styles.back, { left: px(18), top: px(54), width: px(38), height: px(38), borderRadius: px(19) }]}>
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none"><Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
         </TouchableOpacity>
@@ -52,41 +52,30 @@ export default function LegalScreen({ route, navigation }: RootScreenProps<'Lega
         <Image source={require('../../../assets/avatar.png')} style={{ position: 'absolute', right: px(18), top: px(55), width: px(38), height: px(40), borderRadius: px(19) }} />
 
         <Text style={[styles.kicker, { left: px(20), top: px(120), fontSize: px(11) }]}>{doc.kicker}</Text>
-        <Text style={[styles.title, { left: px(20), top: px(146), width: px(350), fontSize: px(24), lineHeight: px(29) }]}>{doc.title}</Text>
+        <Text style={[styles.title, { left: px(20), top: px(146), width: px(350), fontSize: px(24), lineHeight: px(29) }]}>{published?.title ?? doc.title}</Text>
         <Text style={[styles.caption, { left: px(20), top: px(210), fontSize: px(14) }]}>{doc.subtitle}</Text>
 
         <View style={[styles.tabs, { left: px(14), top: px(248), width: px(362), height: px(46), borderRadius: px(12) }]}>
-          <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('Legal', { type: otherType })} style={[styles.tab, type === 'TERMS' && styles.tabActive, { width: px(175), height: px(38), borderRadius: px(10) }]}>
+          <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: type === 'TERMS' }} onPress={() => navigation.setParams({ type: 'TERMS' })} style={[styles.tab, type === 'TERMS' && styles.tabActive, { width: px(175), height: px(38), borderRadius: px(10) }]}>
             <Text style={[styles.tabText, type === 'TERMS' && styles.tabTextActive, { fontSize: px(14) }]}>Términos</Text>
           </TouchableOpacity>
-          <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('Legal', { type: otherType })} style={[styles.tab, type === 'PRIVACY_NOTICE' && styles.tabActive, { width: px(175), height: px(38), borderRadius: px(10) }]}>
+          <TouchableOpacity accessibilityRole="button" accessibilityState={{ selected: type === 'PRIVACY_NOTICE' }} onPress={() => navigation.setParams({ type: 'PRIVACY_NOTICE' })} style={[styles.tab, type === 'PRIVACY_NOTICE' && styles.tabActive, { width: px(175), height: px(38), borderRadius: px(10) }]}>
             <Text style={[styles.tabText, type === 'PRIVACY_NOTICE' && styles.tabTextActive, { fontSize: px(14) }]}>Privacidad</Text>
           </TouchableOpacity>
         </View>
 
-        <View style={[styles.meta, { left: px(20), top: px(312), right: px(20) }]}>
-          <Text style={[styles.kicker, { fontSize: px(11) }]}>{doc.version}</Text>
-          <Text style={[styles.caption, { fontSize: px(11) }]}>· {doc.date}</Text>
-          <Text style={[styles.caption, { fontSize: px(11) }]}>BORRADOR</Text>
-        </View>
-
-        <View style={[styles.card, { left: px(14), top: px(348), width: px(362), height: px(560), borderRadius: px(20) }]}>
-          <View style={{ position: 'absolute', left: px(16), top: px(20), width: px(32), height: px(32), borderRadius: px(10), backgroundColor: '#EBF8F2', alignItems: 'center', justifyContent: 'center' }}>
-            <Svg width={px(18)} height={px(18)} viewBox="0 0 24 24" fill="none"><Path d="M12 6C9 3.8 6 3.8 3 5v14c3-1.2 6-1.2 9 1 3-2.2 6-2.2 9-1V5c-3-1.2-6-1.2-9 1Z" stroke={colors.greenDeep} strokeWidth={1.7} strokeLinejoin="round" /></Svg>
+        <View style={{ marginTop: px(312), marginHorizontal: px(16), gap: 12, paddingBottom: 28 }}>
+          <Text style={styles.metaText}>{published ? 'Versión ' + published.version : 'Borrador de muestra · ' + doc.version}</Text>
+          <View style={{ backgroundColor: colors.surface, padding: 20, borderRadius: 20, gap: 12 }}>
+            {published ? <Text style={styles.paragraph}>{published.content}</Text> : <>
+              <Text style={styles.subheading}>{doc.introTitle}</Text>
+              <Text style={styles.paragraph}>{doc.intro}</Text>
+              {doc.sections.map(section => <View key={section.title} style={{ gap: 6 }}>
+                <Text style={styles.subheading}>{section.title}</Text>
+                <Text style={styles.paragraph}>{section.body}</Text>
+              </View>)}
+            </>}
           </View>
-          <Text style={[styles.sectionTitle, { left: px(58), top: px(22), fontSize: px(15) }]}>{doc.introTitle}</Text>
-          <Text style={[styles.body, { left: px(16), top: px(64), width: px(328), fontSize: px(13), lineHeight: px(19) }]}>{doc.intro}</Text>
-          {doc.sections.map((section, i) => (
-            <View key={section.title}>
-              <Text style={[styles.num, { left: px(16), top: px(140 + i * 138), fontSize: px(13) }]}>0{i + 1}</Text>
-              <Text style={[styles.sectionTitle, { left: px(58), top: px(138 + i * 138), fontSize: px(15) }]}>{section.title}</Text>
-              <Text style={[styles.body, { left: px(58), top: px(168 + i * 138), width: px(286), fontSize: px(13), lineHeight: px(19) }]}>{section.body}</Text>
-            </View>
-          ))}
-        </View>
-
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-          <BottomTabBar active="Perfil" onTab={() => undefined} />
         </View>
       </View>
     </ScrollView>
@@ -107,9 +96,7 @@ const styles = StyleSheet.create({
   tabActive: { backgroundColor: colors.ink },
   tabText: { color: colors.inkMuted, fontFamily: fontFamily.semibold },
   tabTextActive: { color: colors.surface },
-  meta: { position: 'absolute', flexDirection: 'row', justifyContent: 'space-between' },
-  card: { position: 'absolute', backgroundColor: colors.surface },
-  sectionTitle: { position: 'absolute', color: colors.ink, fontFamily: fontFamily.bold },
-  num: { position: 'absolute', color: colors.greenDeep, fontFamily: fontFamily.bold },
-  body: { position: 'absolute', color: colors.inkMuted, fontFamily: fontFamily.regular },
+  metaText: { color: colors.greenDeep, fontFamily: fontFamily.semibold },
+  subheading: { color: colors.ink, fontFamily: fontFamily.bold, fontSize: 16 },
+  paragraph: { color: colors.inkMuted, fontFamily: fontFamily.regular, lineHeight: 22 },
 });

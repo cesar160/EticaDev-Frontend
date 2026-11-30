@@ -4,7 +4,7 @@ import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 
 /** Rutas del stack raíz. Solo se añade una ruta cuando su vista existe. */
 export type RootStackParamList = {
-  Foundation: undefined;
+  AccountHome: undefined;
   Welcome: undefined;
   Login: undefined;
   Register: undefined;
@@ -22,7 +22,7 @@ export type RootStackParamList = {
   HangmanGame: undefined;
   WordSearchSelection: { kind?: 'sopa' };
   HangmanSelection: { kind?: 'ahorcado' };
-  AssessmentResult: { variant?: 'lesson-passed' | 'level-passed' | 'failed' | 'sopa-passed' | 'sopa-retry' | 'ahorcado-passed' | 'ahorcado-retry' };
+  AssessmentResult: { variant?: 'quiz-review' | 'lesson-passed' | 'level-passed' | 'failed' | 'sopa-passed' | 'sopa-retry' | 'ahorcado-passed' | 'ahorcado-retry' };
   Games: undefined;
   Challenge: { sessionId: string };
   Result: { resultId: string };
@@ -30,12 +30,12 @@ export type RootStackParamList = {
   GameSession: { sessionId: string };
   Progress: undefined;
   Badges: undefined;
-  BadgeDetail: { badgeId?: string };
+  BadgeDetail: { name: string; description: string };
   Profile: undefined;
   EditName: undefined;
   ChangePassword: undefined;
   DeleteAccount: undefined;
-  Legal: { type: 'TERMS' | 'PRIVACY_NOTICE' };
+  Legal: { type: 'TERMS' | 'PRIVACY_NOTICE'; documents?: import('../api/account').LegalDocument[] };
   Consents: undefined;
   Arco: undefined;
   Offline: undefined;

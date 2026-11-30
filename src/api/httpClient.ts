@@ -1,5 +1,7 @@
 /** URL pública de la API. Sin valor por defecto inventado: sin configurar, falla de forma explícita. */
-const configuredBaseUrl = (process.env as Record<string, string | undefined>).EXPO_PUBLIC_API_URL;
+const configuredBaseUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+
+export const apiConfigured = Boolean(configuredBaseUrl);
 
 let accessToken: string | null = null;
 
@@ -91,6 +93,7 @@ export function errorMessage(error: unknown): string {
 
 export function apiUrl(path: string): string {
   if (!configuredBaseUrl) throw new ConfigurationError();
+  if (!/^https:\/\//i.test(configuredBaseUrl)) throw new Error('Se requiere una URL HTTPS.');
   return `${configuredBaseUrl.replace(/\/$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
 }
 

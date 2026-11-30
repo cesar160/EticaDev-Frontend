@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { currentDocument, registerAccount, type LegalDocument } from '../../api/account';
+import { apiConfigured, errorMessage } from '../../api/httpClient';
+import { useEffect, useState } from 'react';
 import {
-  Alert,
+
   ScrollView,
   StyleSheet,
   Text,
@@ -32,6 +34,47 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
 
+  const [documents, setDocuments] = useState<LegalDocument[]>();
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const [legalFailed, setLegalFailed] = useState(false);
+
+  useEffect(() => {
+    if (!apiConfigured) return;
+    let active = true;
+    setLegalFailed(false);
+    setAccepted(false);
+    Promise.all([currentDocument('TERMS'), currentDocument('PRIVACY_NOTICE')])
+      .then(docs => { if (active) setDocuments(docs); })
+      .catch(() => { if (active) setLegalFailed(true); });
+    return () => { active = false; };
+  }, [revision]);
+
+  async function submit() {
+    let issue = '';
+    if (name.trim().length < 2 || name.trim().length > 120) issue = 'Usa un nombre de 2 a 120 caracteres.';
+    else if (email.trim().length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) issue = 'Revisa tu correo electrónico.';
+    else if (!/^\d+$/.test(age) || Number(age) < 18 || Number(age) > 120) issue = 'La edad de registro es de 18 a 120 años.';
+    else if (password.length < 12 || password.length > 128) issue = 'Usa una contraseña de 12 a 128 caracteres.';
+    else if (password !== confirm) issue = 'Las contraseñas deben coincidir.';
+    else if (!accepted) issue = 'Acepta los términos y confirma que leíste el aviso.';
+    if (issue || !apiConfigured || !documents) {
+      setMessage(issue || (apiConfigured ? 'Espera a que carguen los documentos.' : 'Registro de muestra. Explora la demo desde Bienvenida.'));
+      return;
+    }
+    setMessage('');
+    setBusy(true);
+    try {
+      await registerAccount(name.trim(), email.trim(), Number(age), password, documents[0].id, documents[1].id);
+      if (navigation.isFocused()) navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
+    } catch (cause) {
+      setMessage(errorMessage(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const fields: Array<{
     label: string;
     placeholder: string;
@@ -49,7 +92,7 @@ export default function RegisterScreen() {
   ];
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+    <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll} contentContainerStyle={styles.scrollContent}>
       <View style={[styles.canvas, { width: canvasWidth, height: canvasHeight }]}>
         <View style={[styles.logoRow, { top: px(56) }]}>
           <BrandLogo scale={scale} />
@@ -86,6 +129,7 @@ export default function RegisterScreen() {
               placeholder={field.placeholder}
               icon={field.icon}
               secure={field.secure}
+              keyboardType={field.label === 'Edad (años)' ? 'number-pad' : undefined}
               value={field.value}
               onChangeText={field.onChange}
               width={px(294)}
@@ -101,6 +145,8 @@ export default function RegisterScreen() {
             accessibilityRole="checkbox"
             accessibilityState={{ checked: accepted }}
             accessibilityLabel="He leído y acepto los Términos y Condiciones y el Aviso de Privacidad"
+            disabled={apiConfigured && !documents}
+            hitSlop={8}
             onPress={() => setAccepted((v) => !v)}
             style={[
               styles.checkbox,
@@ -131,26 +177,29 @@ export default function RegisterScreen() {
             </Text>
             <TouchableOpacity
               accessibilityRole="link"
-              onPress={() => navigation.navigate('Legal', { type: 'TERMS' })}
+              disabled={apiConfigured && !documents && !legalFailed}
+              onPress={() => legalFailed ? setRevision(n => n + 1) : navigation.navigate('Legal', { type: 'TERMS', documents })}
             >
               <Text style={[styles.legalLink, { fontSize: px(12.5), lineHeight: px(18) }]}>
-                Consultar ambos documentos
+                {legalFailed ? "Reintentar carga de documentos" : apiConfigured && !documents ? "Cargando documentos…" : "Consultar ambos documentos"}
               </Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        <View style={{ position: 'absolute', top: px(1070), left: px(77) }}>
+        <View style={{ position: 'absolute', top: px(1070), left: px(62.5) }}>
           <PrimaryButton
-            label="Crear cuenta"
+            label={busy ? "Creando cuenta…" : "Crear cuenta"}
+            disabled={busy}
             width={px(268)}
             height={px(56)}
             fontSize={px(19)}
-            onPress={() => navigation.navigate('Home')}
+            onPress={submit}
           />
         </View>
 
-        <View style={[styles.footerRow, { top: px(1147), left: px(13), right: px(-13) }]}>
+        <Text accessibilityLiveRegion="polite" style={{ position: 'absolute', top: px(1134), left: px(20), right: px(20), textAlign: 'center' }}>{message}</Text>
+        <View style={[styles.footerRow, { position: 'absolute', top: px(1192), left: 0, right: 0 }]}>
           <TouchableOpacity accessibilityRole="link" onPress={() => navigation.navigate('Login')} style={styles.footerRow}>
             <Text style={[styles.footerText, { fontSize: px(14) }]}>¿Ya tienes una cuenta? </Text>
             <Text style={[styles.footerLink, { fontSize: px(14) }]}>Iniciar sesión</Text>
@@ -181,7 +230,7 @@ const styles = StyleSheet.create({
   },
   legalText: { color: colors.slateText, fontFamily: fontFamily.regular },
   legalLink: { color: colors.linkGreen, fontFamily: fontFamily.semibold, marginTop: 2 },
-  footerRow: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   footerText: { color: colors.inkMuted, fontFamily: fontFamily.regular },
   footerLink: { color: colors.green, fontFamily: fontFamily.semibold },
 });

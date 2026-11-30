@@ -1,6 +1,8 @@
+import { apiConfigured, ApiError, errorMessage, setAccessToken } from '../../api/httpClient';
+import { login } from '../../api/account';
 import { useState } from 'react';
 import {
-  Alert,
+
   ScrollView,
   StyleSheet,
   Text,
@@ -27,8 +29,34 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function submit() {
+    if (!apiConfigured) {
+      setMessage('La demo se abre desde Bienvenida, sin credenciales.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || !password) {
+      setMessage('Ingresa un correo válido y tu contraseña.');
+      return;
+    }
+    setBusy(true);
+    setMessage('');
+    try {
+      const token = await login(email.trim(), password);
+      if (!navigation.isFocused()) return;
+      setAccessToken(token);
+      navigation.reset({ index: 0, routes: [{ name: 'AccountHome' }] });
+    } catch (cause) {
+      setMessage(cause instanceof ApiError && cause.status === 401 ? 'Revisa tu correo y contraseña.' : errorMessage(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+    <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll} contentContainerStyle={styles.scrollContent}>
       <View style={[styles.canvas, { width: canvasWidth, height: canvasHeight }]}>
         <View style={[styles.logoRow, { top: px(56) }]}>
           <BrandLogo scale={scale} />
@@ -95,15 +123,17 @@ export default function LoginScreen() {
 
         <View style={{ position: 'absolute', top: px(722), left: px(62.5) }}>
           <PrimaryButton
-            label="Iniciar sesión"
+            label={busy ? "Ingresando…" : "Iniciar sesión"}
+            disabled={busy}
             width={px(268)}
             height={px(56)}
             fontSize={px(19)}
-            onPress={() => navigation.navigate('Home')}
+            onPress={submit}
           />
         </View>
 
-        <View style={[styles.centered, { top: px(814), left: px(40), right: px(40) }]}>
+        <Text accessibilityLiveRegion="polite" style={{ position: 'absolute', top: px(784), left: px(20), right: px(20), textAlign: 'center' }}>{message}</Text>
+        <View style={[styles.centered, { top: px(846), left: px(40), right: px(40) }]}>
           <TouchableOpacity
             accessibilityRole="link"
             onPress={() => navigation.navigate('Register')}

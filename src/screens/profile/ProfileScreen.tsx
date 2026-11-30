@@ -1,7 +1,7 @@
-import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import BrandLogo from '../../components/common/BrandLogo';
-import BottomTabBar from '../../components/layout/BottomTabBar';
+import TabScreenLayout from '../../components/layout/TabScreenLayout';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
@@ -11,12 +11,11 @@ export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
-  const demo = (what: string) => Alert.alert('Demo', `${what} se conectará a la API.`);
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-      <View style={[styles.canvas, { width: px(390), height: px(1045) }]}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => demo('La navegación')} style={[styles.back, { left: px(18), top: px(54), width: px(38), height: px(38), borderRadius: px(19) }]}>
+    <TabScreenLayout active="Perfil">
+      <View style={[styles.canvas, { width: px(390), height: px(997) }]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => navigation.goBack()} style={[styles.back, { left: px(18), top: px(54), width: px(38), height: px(38), borderRadius: px(19) }]}>
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none"><Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
         </TouchableOpacity>
         <View style={[styles.logo, { left: px(76), top: px(61) }]}><BrandLogo scale={scale} /></View>
@@ -122,18 +121,8 @@ export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>
           </TouchableOpacity>
         </View>
 
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-          <BottomTabBar
-            active="Perfil"
-            onTab={(tab) => {
-              if (tab === 'Inicio') navigation.navigate('Home');
-              else if (tab === 'Lecciones') navigation.navigate('Levels');
-              else if (tab === 'Juegos') navigation.navigate('Games');
-            }}
-          />
-        </View>
       </View>
-    </ScrollView>
+    </TabScreenLayout>
   );
 }
 
@@ -145,8 +134,6 @@ function BadgeIcon({ size }: { size: number }) {
 }
 
 const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: colors.background },
-  scrollContent: { alignItems: 'center' },
   canvas: { backgroundColor: colors.background, overflow: 'hidden' },
   back: { position: 'absolute', backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   logo: { position: 'absolute' },

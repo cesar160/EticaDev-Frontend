@@ -1,4 +1,4 @@
-import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useNavigation } from '@react-navigation/native';
 import BrandLogo from '../../components/common/BrandLogo';
@@ -12,7 +12,6 @@ export default function LessonIntroScreen() {
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
-  const demo = (what: string) => Alert.alert('Demo', `${what} se conectará a la API.`);
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
@@ -37,7 +36,7 @@ export default function LessonIntroScreen() {
           <View style={[styles.wave, { width: px(150), height: px(130), right: px(-28), bottom: px(-42), borderRadius: px(75) }]} />
           <Text style={[styles.context, { left: px(18), top: px(36), fontSize: px(14) }]}>Nivel 1 Fundamentos éticos</Text>
           <View style={[styles.chip, { left: px(18), top: px(62), paddingHorizontal: px(10), paddingVertical: px(5), borderRadius: px(8) }]}>
-            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(13) }}>Leccion 1</Text>
+            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(13) }}>Lección 1</Text>
           </View>
           <Text style={[styles.title, { left: px(18), top: px(111), width: px(314), fontSize: px(30), lineHeight: px(36) }]}>
             Que es la etica en el desarrollo de software?
@@ -71,14 +70,14 @@ export default function LessonIntroScreen() {
 
         <TouchableOpacity
           accessibilityRole="button"
-          accessibilityLabel="Comenzar leccion"
+          accessibilityLabel="Comenzar lección"
           onPress={() => navigation.navigate('LessonContent', { step: 1 })}
           style={[styles.start, { left: px(20), top: px(815), width: px(350), height: px(53), borderRadius: px(26) }]}
         >
           <Svg width={px(14)} height={px(14)} viewBox="0 0 14 14" fill="none">
             <Path d="M4 2.5 11 7l-7 4.5v-9Z" fill={colors.surface} />
           </Svg>
-          <Text style={[styles.startText, { fontSize: px(18) }]}>Comenzar leccion</Text>
+          <Text style={[styles.startText, { fontSize: px(18) }]}>Comenzar lección</Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={[styles.backTextWrap, { top: px(885), left: px(20), right: px(20) }]}>
           <Text style={[styles.backText, { fontSize: px(14) }]}>Volver</Text>

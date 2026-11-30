@@ -1,12 +1,13 @@
+import type { RootScreenProps } from '../../navigation/types';
 import { useState } from 'react';
-import { Alert, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Alert, Image, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import BrandLogo from '../../components/common/BrandLogo';
-import BottomTabBar from '../../components/layout/BottomTabBar';
+import TabScreenLayout from '../../components/layout/TabScreenLayout';
 import { colors, fontFamily, frame } from '../../theme';
 
 /** Confirmar eliminación del frame `Perfil · Confirmar eliminación de cuenta.png` (390x950). */
-export default function DeleteAccountScreen() {
+export default function DeleteAccountScreen({ navigation }: RootScreenProps<'DeleteAccount'>) {
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
@@ -14,9 +15,9 @@ export default function DeleteAccountScreen() {
   const [understood, setUnderstood] = useState(false);
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-      <View style={[styles.canvas, { width: px(390), height: px(950) }]}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" style={[styles.back, { left: px(18), top: px(54), width: px(38), height: px(38), borderRadius: px(19) }]}>
+    <TabScreenLayout active="Perfil">
+      <View style={[styles.canvas, { width: px(390), height: px(902) }]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => navigation.goBack()} style={[styles.back, { left: px(18), top: px(54), width: px(38), height: px(38), borderRadius: px(19) }]}>
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none"><Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
         </TouchableOpacity>
         <View style={[styles.logo, { left: px(76), top: px(61) }]}><BrandLogo scale={scale} /></View>
@@ -55,29 +56,24 @@ export default function DeleteAccountScreen() {
             <TextInput value={password} onChangeText={setPassword} secureTextEntry accessibilityLabel="Contraseña actual" style={[styles.inputText, { fontSize: px(14), marginLeft: px(10) }]} />
           </View>
           <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: understood }} onPress={() => setUnderstood((v) => !v)} style={{ position: 'absolute', left: px(16), top: px(132), flexDirection: 'row', alignItems: 'center', gap: px(8) }}>
-            <View style={{ width: px(18), height: px(18), borderRadius: px(4), borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.surface }} />
+            <View style={{ width: px(18), height: px(18), borderRadius: px(4), borderWidth: 1.5, borderColor: colors.border, backgroundColor: understood ? colors.greenDeep : colors.surface, alignItems: 'center' }}><Text style={{ color: colors.surface, fontSize: px(12) }}>{understood ? '✓' : ''}</Text></View>
             <Text style={[styles.captionInline, { fontSize: px(12) }]}>Entiendo que perderé mi progreso.</Text>
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity accessibilityRole="button" onPress={() => Alert.alert('Demo', 'La solicitud se enviará al backend.')} style={[styles.button, { left: px(20), top: px(765), width: px(350), height: px(52), borderRadius: px(26) }]}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={[styles.button, { left: px(20), top: px(765), width: px(350), height: px(52), borderRadius: px(26) }]}>
           <Text style={[styles.buttonText, { fontSize: px(16) }]}>Cancelar</Text>
         </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" onPress={() => Alert.alert('Demo', 'La eliminación requiere confirmación del backend.')} style={[styles.dangerButton, { left: px(20), top: px(827), width: px(350), height: px(52), borderRadius: px(26) }]}>
+        <TouchableOpacity accessibilityRole="button" disabled={!password || !understood} accessibilityState={{ disabled: !password || !understood }} onPress={() => Alert.alert('Demo', 'Esta vista de ejemplo no elimina cuentas.')} style={[styles.dangerButton, { opacity: password && understood ? 1 : 0.45, left: px(20), top: px(827), width: px(350), height: px(52), borderRadius: px(26) }]}>
           <Text style={{ color: '#C0392B', fontFamily: fontFamily.semibold, fontSize: px(15) }}>Eliminar mi cuenta</Text>
         </TouchableOpacity>
 
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-          <BottomTabBar active="Perfil" onTab={() => undefined} />
-        </View>
       </View>
-    </ScrollView>
+    </TabScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: colors.background },
-  scrollContent: { alignItems: 'center' },
   canvas: { backgroundColor: colors.background, overflow: 'hidden' },
   back: { position: 'absolute', backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   logo: { position: 'absolute' },

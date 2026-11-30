@@ -1,8 +1,8 @@
-import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useNavigation } from '@react-navigation/native';
 import BrandLogo from '../../components/common/BrandLogo';
-import BottomTabBar, { type TabKey } from '../../components/layout/BottomTabBar';
+import TabScreenLayout from '../../components/layout/TabScreenLayout';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily } from '../../theme';
 import { frame } from '../../theme';
@@ -15,12 +15,11 @@ export default function HomeScreen() {
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
   const canvasWidth = px(390);
-  const canvasHeight = px(950);
+  const canvasHeight = px(902);
 
-  const demo = (what: string) => Alert.alert('Demo', `${what} se conectará a la API.`);
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+    <TabScreenLayout active="Inicio">
       <View style={[styles.canvas, { width: canvasWidth, height: canvasHeight }]}>
         <View style={[styles.header, { top: px(14), left: px(22), right: px(18) }]}>
           <BrandLogo scale={scale} />
@@ -38,7 +37,7 @@ export default function HomeScreen() {
           <View style={{ paddingLeft: px(32), paddingTop: px(38), width: px(230) }}>
             <Text style={[styles.heroTitle, { fontSize: px(28), lineHeight: px(32) }]}>Hola, César</Text>
             <Text style={[styles.heroSubtitle, { fontSize: px(14), lineHeight: px(19) }]}>
-              {'Aprende ética mientras\navanzas nivel por nivel.'}
+              {'Recorrido de muestra\ncon datos de ejemplo.'}
             </Text>
           </View>
           <TapiMascot
@@ -161,18 +160,8 @@ export default function HomeScreen() {
           </View>
         ))}
 
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-          <BottomTabBar
-            active="Inicio"
-            onTab={(tab: TabKey) => {
-              if (tab === 'Lecciones') navigation.navigate('Levels');
-              else if (tab === 'Juegos') navigation.navigate('Games');
-              else if (tab === 'Perfil') navigation.navigate('Profile');
-            }}
-          />
-        </View>
       </View>
-    </ScrollView>
+    </TabScreenLayout>
   );
 }
 
@@ -253,8 +242,6 @@ function Lock({ size }: { size: number }) {
 }
 
 const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: colors.background },
-  scrollContent: { alignItems: 'center' },
   canvas: { backgroundColor: colors.background, overflow: 'hidden' },
   header: { position: 'absolute', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   hero: { position: 'absolute', backgroundColor: '#E0F5E8', overflow: 'hidden' },

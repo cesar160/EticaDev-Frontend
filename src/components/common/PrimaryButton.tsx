@@ -8,6 +8,7 @@ type Props = {
   width: number;
   height: number;
   fontSize?: number;
+  disabled?: boolean;
   showChevron?: boolean;
 };
 
@@ -18,6 +19,7 @@ export default function PrimaryButton({
   width,
   height,
   fontSize = 20,
+  disabled = false,
   showChevron = true,
 }: Props) {
   return (
@@ -25,8 +27,10 @@ export default function PrimaryButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
+      disabled={disabled}
+      accessibilityState={{ disabled }}
       activeOpacity={0.86}
-      style={[styles.button, { width, height, borderRadius: height / 2 }]}
+      style={[styles.button, { opacity: disabled ? 0.55 : 1, width, height, borderRadius: height / 2 }]}
     >
       <View style={styles.content}>
         <Text style={[styles.label, { fontSize }]}>{label}</Text>

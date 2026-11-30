@@ -1,8 +1,8 @@
-import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useNavigation } from '@react-navigation/native';
 import BrandLogo from '../../components/common/BrandLogo';
-import BottomTabBar from '../../components/layout/BottomTabBar';
+import TabScreenLayout from '../../components/layout/TabScreenLayout';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
@@ -13,11 +13,10 @@ export default function LevelsScreen() {
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
-  const demo = (what: string) => Alert.alert('Demo', `${what} se conectará a la API.`);
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-      <View style={[styles.canvas, { width: px(390), height: px(844) }]}>
+    <TabScreenLayout active="Lecciones">
+      <View style={[styles.canvas, { width: px(390), height: px(796) }]}>
         <View style={[styles.header, { top: px(14), left: px(22), right: px(18) }]}>
           <BrandLogo scale={scale} />
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Mi perfil" onPress={() => navigation.navigate('Profile')}>
@@ -96,18 +95,8 @@ export default function LevelsScreen() {
           </View>
         </TouchableOpacity>
 
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
-          <BottomTabBar
-            active="Lecciones"
-            onTab={(tab) => {
-              if (tab === 'Inicio') navigation.navigate('Home');
-              else if (tab === 'Juegos') navigation.navigate('Games');
-              else if (tab === 'Perfil') navigation.navigate('Profile');
-            }}
-          />
-        </View>
       </View>
-    </ScrollView>
+    </TabScreenLayout>
   );
 }
 
@@ -155,8 +144,6 @@ function Trophy({ size }: { size: number }) {
 }
 
 const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: colors.background },
-  scrollContent: { alignItems: 'center' },
   canvas: { backgroundColor: colors.background, overflow: 'hidden' },
   header: { position: 'absolute', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   hero: { position: 'absolute', backgroundColor: '#E0F5E8', overflow: 'hidden' },

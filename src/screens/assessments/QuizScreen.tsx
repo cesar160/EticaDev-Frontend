@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import BrandLogo from '../../components/common/BrandLogo';
 import TapiMascot from '../../components/mascot/TapiMascot';
@@ -20,7 +20,6 @@ export default function QuizScreen({ route, navigation }: RootScreenProps<'Quiz'
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
   const [selected, setSelected] = useState<number | null>(null);
-  const demo = (what: string) => Alert.alert('Demo', `${what} se conectará a la API.`);
 
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
@@ -93,12 +92,14 @@ export default function QuizScreen({ route, navigation }: RootScreenProps<'Quiz'
         </TouchableOpacity>
         <TouchableOpacity
           accessibilityRole="button"
+          disabled={selected === null}
+          accessibilityState={{ disabled: selected === null }}
           onPress={() =>
             navigation.navigate('AssessmentResult', {
-              variant: review ? 'sopa-passed' : 'lesson-passed',
+              variant: review ? 'quiz-review' : 'lesson-passed',
             })
           }
-          style={[styles.primary, { left: px(198), top: px(895), width: px(172), height: px(51), borderRadius: px(26) }]}
+          style={[styles.primary, { opacity: selected === null ? 0.45 : 1, left: px(198), top: px(895), width: px(172), height: px(51), borderRadius: px(26) }]}
         >
           <Text style={[styles.primaryText, { fontSize: px(15) }]}>Continuar ›</Text>
         </TouchableOpacity>

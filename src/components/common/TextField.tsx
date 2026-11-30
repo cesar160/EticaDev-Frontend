@@ -21,6 +21,7 @@ type Props = {
   onChangeText: (value: string) => void;
   width: number;
   height: number;
+  keyboardType?: TextInputProps['keyboardType'];
   labelFontSize?: number;
   inputFontSize?: number;
 };
@@ -79,6 +80,7 @@ export default function TextField({
   onChangeText,
   width,
   height,
+  keyboardType,
   labelFontSize = 14,
   inputFontSize = 15,
 }: Props) {
@@ -89,6 +91,8 @@ export default function TextField({
     placeholder,
     placeholderTextColor: colors.inkMuted,
     secureTextEntry: hidden,
+    keyboardType: keyboardType ?? (icon === 'mail' ? 'email-address' : 'default'),
+    autoCorrect: icon === 'person' && !keyboardType,
     autoCapitalize: 'none',
     accessibilityLabel: label,
   };
