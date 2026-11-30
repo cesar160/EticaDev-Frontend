@@ -19,7 +19,7 @@ type Props = {
   secure?: boolean;
   value: string;
   onChangeText: (value: string) => void;
-  width: number;
+  width: number | '100%';
   height: number;
   keyboardType?: TextInputProps['keyboardType'];
   labelFontSize?: number;
@@ -145,6 +145,7 @@ const styles = StyleSheet.create({
   },
   icon: { width: 22, alignItems: 'center', justifyContent: 'center' },
   input: {
+    minWidth: 0,
     flex: 1,
     color: colors.ink,
     fontFamily: fontFamily.regular,
