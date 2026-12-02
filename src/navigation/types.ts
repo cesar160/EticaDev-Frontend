@@ -24,6 +24,7 @@ export type RootStackParamList = {
     result?: import('../api/assessments').AssessmentResult;
   };
   Games: undefined;
+  GamePlay: { sessionId: string };
   Challenge: { session: import('../api/assessments').AssessmentSession; levelTitle?: string };
   ChallengeIntro?: { levelId: string; levelTitle?: string };
   Badges: undefined;

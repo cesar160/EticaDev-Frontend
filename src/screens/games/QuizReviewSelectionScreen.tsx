@@ -1,5 +1,8 @@
+import { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { startGame, type GameSession } from '../../api/games';
+import { errorMessage } from '../../api/httpClient';
 import BrandLogo from '../../components/common/BrandLogo';
 import TabScreenLayout from '../../components/layout/TabScreenLayout';
 import { colors, fontFamily, frame } from '../../theme';
@@ -14,11 +17,18 @@ export default function QuizReviewSelectionScreen({ navigation, route }: RootScr
     sopa: { title: 'Sopa de letras', subtitle: 'Encuentra palabras clave de las lecciones que completaste.', general: 'Combina palabras de todas tus lecciones completadas.' },
     ahorcado: { title: 'Ahorcado', subtitle: 'Adivina palabras de las lecciones que ya completaste.', general: 'Mezcla pistas de todas tus lecciones completadas.' },
   }[kind];
-  const startGame = () => {
-    if (kind === 'sopa') navigation.navigate('WordSearchGame');
-    else if (kind === 'ahorcado') navigation.navigate('HangmanGame');
-    else navigation.navigate('Quiz', { variant: 'review' });
-  };
+  const [error, setError] = useState('');
+
+  async function begin() {
+    const gameType: GameSession['gameType'] = kind === 'sopa' ? 'WORD_SEARCH' : kind === 'ahorcado' ? 'HANGMAN' : 'QUIZ';
+    setError('');
+    try {
+      const session = await startGame(gameType);
+      navigation.navigate('GamePlay', { sessionId: session.id });
+    } catch (cause) {
+      setError(errorMessage(cause));
+    }
+  }
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
@@ -37,7 +47,7 @@ export default function QuizReviewSelectionScreen({ navigation, route }: RootScr
         <Text style={[styles.title, { left: px(20), top: px(110), fontSize: px(22) }]}>{copy.title}</Text>
         <Text style={[styles.subtitle, { left: px(20), top: px(138), fontSize: px(13) }]}>{copy.subtitle}</Text>
 
-        <TouchableOpacity accessibilityRole="button" onPress={startGame} style={[styles.general, { left: px(14), top: px(205), width: px(362), height: px(95), borderRadius: px(20) }]}>
+        <TouchableOpacity accessibilityRole="button" onPress={begin} style={[styles.general, { left: px(14), top: px(205), width: px(362), height: px(95), borderRadius: px(20) }]}>
           <View style={[styles.infinity, { left: px(20), top: px(22), width: px(50), height: px(50), borderRadius: px(25) }]}>
             <Svg width={px(28)} height={px(28)} viewBox="0 0 24 24" fill="none">
               <Path d="M8.5 12a3.5 3.5 0 1 1 3.5-3.5c0 3.5-5 7-5 3.5a3.5 3.5 0 1 0 3.5 3.5c0-3.5 5-7 5-3.5a3.5 3.5 0 1 1-3.5 3.5" stroke={colors.surface} strokeWidth={1.8} strokeLinejoin="round" />
@@ -67,7 +77,7 @@ export default function QuizReviewSelectionScreen({ navigation, route }: RootScr
               <Text style={[styles.levelBody, { fontSize: px(12), marginTop: px(3) }]}>{level.available ? '1 lección lista' : 'Sin contenido'}</Text>
             </View>
             {level.available ? (
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Comenzar repaso" onPress={startGame} style={[styles.play, { right: px(14), top: px(17), width: px(86), height: px(36), borderRadius: px(18) }]}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Comenzar repaso" onPress={begin} style={[styles.play, { right: px(14), top: px(17), width: px(86), height: px(36), borderRadius: px(18) }]}>
                 <Svg width={px(13)} height={px(13)} viewBox="0 0 14 14" fill="none">
                   <Path d="M4 2.5 11 7l-7 4.5v-9Z" fill={colors.surface} />
                 </Svg>
@@ -84,6 +94,11 @@ export default function QuizReviewSelectionScreen({ navigation, route }: RootScr
           </View>
         ))}
 
+        {!!error && (
+          <Text accessibilityRole="alert" style={{ position: 'absolute', top: px(755), left: px(20), right: px(20), textAlign: 'center', color: '#C0392B', fontFamily: fontFamily.regular, fontSize: px(11) }}>
+            {error}
+          </Text>
+        )}
       </View>
     </TabScreenLayout>
   );

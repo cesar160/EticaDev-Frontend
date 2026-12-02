@@ -32,6 +32,7 @@ import WordSearchGameScreen from './src/screens/games/WordSearchGameScreen';
 import HangmanGameScreen from './src/screens/games/HangmanGameScreen';
 import WordSearchSelectionScreen from './src/screens/games/WordSearchSelectionScreen';
 import HangmanSelectionScreen from './src/screens/games/HangmanSelectionScreen';
+import GamePlayScreen from './src/screens/games/GamePlayScreen';
 import ProfileScreen from './src/screens/profile/ProfileScreen';
 import BadgesScreen from './src/screens/progress/BadgesScreen';
 import BadgeDetailScreen from './src/screens/progress/BadgeDetailScreen';
@@ -81,6 +82,7 @@ export default function App() {
             <Stack.Screen name="QuizReviewSelection" component={QuizReviewSelectionScreen} initialParams={{ kind: 'quiz' }} />
             <Stack.Screen name="WordSearchSelection" component={WordSearchSelectionScreen} initialParams={{ kind: 'sopa' }} />
             <Stack.Screen name="HangmanSelection" component={HangmanSelectionScreen} initialParams={{ kind: 'ahorcado' }} />
+            <Stack.Screen name="GamePlay" component={GamePlayScreen} />
             <Stack.Screen name="WordSearchGame" component={WordSearchGameScreen} />
             <Stack.Screen name="HangmanGame" component={HangmanGameScreen} />
             <Stack.Screen name="Quiz" component={QuizScreen} initialParams={{ variant: 'assessment' }} />
