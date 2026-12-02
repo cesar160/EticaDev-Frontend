@@ -24,6 +24,8 @@ import LessonContentScreen from './src/screens/lessons/LessonContentScreen';
 import AssessmentIntroScreen from './src/screens/assessments/AssessmentIntroScreen';
 import QuizScreen from './src/screens/assessments/QuizScreen';
 import AssessmentResultScreen from './src/screens/assessments/AssessmentResultScreen';
+import ChallengeIntroScreen from './src/screens/assessments/ChallengeIntroScreen';
+import ChallengeQuizScreen from './src/screens/assessments/ChallengeQuizScreen';
 import GamesScreen from './src/screens/games/GamesScreen';
 import QuizReviewSelectionScreen from './src/screens/games/QuizReviewSelectionScreen';
 import WordSearchGameScreen from './src/screens/games/WordSearchGameScreen';
@@ -37,7 +39,10 @@ import EditNameScreen from './src/screens/profile/EditNameScreen';
 import ChangePasswordScreen from './src/screens/profile/ChangePasswordScreen';
 import DeleteAccountScreen from './src/screens/profile/DeleteAccountScreen';
 import LegalScreen from './src/screens/legal/LegalScreen';
+import ConsentsScreen from './src/screens/legal/ConsentsScreen';
+import ArcoScreen from './src/screens/legal/ArcoScreen';
 import StateScreen from './src/screens/system/StateScreen';
+import DevMenuScreen from './src/screens/system/DevMenuScreen';
 import type { RootStackParamList } from './src/navigation/types';
 import { colors } from './src/theme';
 
@@ -70,6 +75,8 @@ export default function App() {
             <Stack.Screen name="LessonContent" component={LessonContentScreen} initialParams={{ step: 1 }} />
             <Stack.Screen name="AssessmentIntro" component={AssessmentIntroScreen} />
             <Stack.Screen name="AssessmentResult" component={AssessmentResultScreen} initialParams={{ variant: 'lesson-passed' }} />
+            <Stack.Screen name="ChallengeIntro" component={ChallengeIntroScreen} />
+            <Stack.Screen name="Challenge" component={ChallengeQuizScreen} />
             <Stack.Screen name="Games" component={GamesScreen} />
             <Stack.Screen name="QuizReviewSelection" component={QuizReviewSelectionScreen} initialParams={{ kind: 'quiz' }} />
             <Stack.Screen name="WordSearchSelection" component={WordSearchSelectionScreen} initialParams={{ kind: 'sopa' }} />
@@ -84,7 +91,10 @@ export default function App() {
             <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
             <Stack.Screen name="DeleteAccount" component={DeleteAccountScreen} />
             <Stack.Screen name="Legal" component={LegalScreen} initialParams={{ type: 'TERMS' }} />
+            <Stack.Screen name="Consents" component={ConsentsScreen} />
+            <Stack.Screen name="Arco" component={ArcoScreen} />
             <Stack.Screen name="AppState" component={StateScreen} initialParams={{ variant: 'error' }} />
+            <Stack.Screen name="DevMenu" component={DevMenuScreen} />
             <Stack.Screen name="Welcome" component={WelcomeScreen} />
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Register" component={RegisterScreen} />

@@ -7,6 +7,7 @@ import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily } from '../../theme';
 import { frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
+import UserAvatar from '../../components/common/UserAvatar';
 
 /** Home de Figma (Menu.png, 390x950). Los datos mostrados son de ejemplo hasta conectar GET /home. */
 export default function HomeScreen() {
@@ -24,7 +25,7 @@ export default function HomeScreen() {
         <View style={[styles.header, { top: px(14), left: px(22), right: px(18) }]}>
           <BrandLogo scale={scale} />
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Mi perfil" onPress={() => navigation.navigate('Profile')}>
-            <Image source={require('../../../assets/avatar.png')} style={{ width: px(38), height: px(40), borderRadius: px(19) }} />
+            <UserAvatar style={{ width: px(38), height: px(40), borderRadius: px(19) }} />
           </TouchableOpacity>
         </View>
 
@@ -42,8 +43,8 @@ export default function HomeScreen() {
           </View>
           <TapiMascot
             mood="saludando"
-            size={px(150)}
-            style={{ position: 'absolute', right: px(-8), top: px(-4) }}
+            size={px(160)}
+            style={{ position: 'absolute', right: px(-8), top: px(4) }}
             label="Tapi en el inicio"
           />
         </View>
@@ -97,7 +98,7 @@ export default function HomeScreen() {
           </Text>
         </View>
 
-        <View style={[styles.card, { top: px(432), left: px(14), width: px(362), height: px(82), borderRadius: px(20) }]}>
+        <View style={[styles.card, { top: px(432), left: px(14), width: px(362), height: px(92), borderRadius: px(20) }]}>
           <View style={{ position: 'absolute', left: px(64), top: px(9), flexDirection: 'row', alignItems: 'center', gap: px(6) }}>
             <Text style={{ color: colors.ink, fontFamily: fontFamily.bold, fontSize: px(14) }}>Energía</Text>
             <Info size={px(16)} />
@@ -105,19 +106,19 @@ export default function HomeScreen() {
           <View style={{ position: 'absolute', left: px(28), top: px(28) }}>
             <Bolt size={px(26)} />
           </View>
-          <View style={{ position: 'absolute', left: px(64), top: px(32), flexDirection: 'row', gap: px(8) }}>
+          <View style={{ position: 'absolute', left: px(64), top: px(42), flexDirection: 'row', gap: px(8) }}>
             {[0, 1, 2].map((i) => (
-              <View key={i} style={{ width: px(24), height: px(12), borderRadius: px(6), backgroundColor: colors.green }} />
+              <View key={i} style={{ width: px(20), height: px(12), borderRadius: px(6), backgroundColor: colors.green, transform: [{ rotate: '-70deg' }] }} />
             ))}
-            <View style={{ width: px(24), height: px(12), borderRadius: px(6), backgroundColor: colors.border }} />
+            <View style={{ width: px(20), height: px(12), borderRadius: px(6), backgroundColor: colors.border, transform: [{ rotate: '-70deg' }] }} />
           </View>
-          <Text style={[styles.statCaption, { position: 'absolute', left: px(64), top: px(65), fontSize: px(11) }]}>
+          <Text style={[styles.statCaption, { position: 'absolute', left: px(64), top: px(76), fontSize: px(11) }]}>
             +1 en 2 h 15 min
           </Text>
           <TapiMascot
             mood="explicando"
             size={px(80)}
-            style={{ position: 'absolute', left: px(214), top: px(6) }}
+            style={{ position: 'absolute', left: px(214), top: px(16) }}
             label="Tapi muestra tu energía"
           />
           <View style={[styles.energyBubble, { left: px(290), top: px(28), width: px(66), height: px(40), borderRadius: px(12) }]}>
@@ -159,6 +160,12 @@ export default function HomeScreen() {
             )}
           </View>
         ))}
+
+        {__DEV__ && (
+          <TouchableOpacity accessibilityRole="link" onPress={() => navigation.navigate('DevMenu')} style={{ position: 'absolute', left: px(14), top: px(868) }}>
+            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(12) }}>Vistas (dev) ›</Text>
+          </TouchableOpacity>
+        )}
 
       </View>
     </TabScreenLayout>

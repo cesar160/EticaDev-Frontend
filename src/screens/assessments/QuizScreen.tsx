@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import BrandLogo from '../../components/common/BrandLogo';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
+import UserAvatar from '../../components/common/UserAvatar';
 
 const OPTIONS = [
   'Tomar decisiones responsables considerando sus consecuencias.',
@@ -16,21 +18,28 @@ const OPTIONS = [
 /** Pregunta del quiz del frame `Quizz-1.png` (390x984). Las respuestas correctas no se exponen al cliente. */
 export default function QuizScreen({ route, navigation }: RootScreenProps<'Quiz'>) {
   const review = route.params?.variant === 'review';
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
   const [selected, setSelected] = useState<number | null>(null);
+  const canvasHeight = Math.max(984, height - insets.top - insets.bottom - 16);
+  const extra = canvasHeight - 984;
+  const cardHeight = 627 + extra;
+  const dotsTop = 860 + extra;
+  const buttonsTop = 895 + extra;
 
   return (
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-      <View style={[styles.canvas, { width: px(390), height: px(984) }]}>
+      <View style={[styles.canvas, { width: px(390), height: px(canvasHeight) }]}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => navigation.goBack()} style={[styles.back, { left: px(18), top: px(57), width: px(38), height: px(38), borderRadius: px(19) }]}>
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none">
             <Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
         </TouchableOpacity>
         <View style={[styles.logo, { left: px(76), top: px(64) }]}><BrandLogo scale={scale} /></View>
-        <Image source={require('../../../assets/avatar.png')} style={{ position: 'absolute', right: px(18), top: px(58), width: px(38), height: px(40), borderRadius: px(19) }} />
+        <UserAvatar style={{ position: 'absolute', right: px(18), top: px(58), width: px(38), height: px(40), borderRadius: px(19) }} />
 
         <Text style={[styles.context, { left: px(20), top: px(109), fontSize: px(16) }]}>{review ? 'Juego de repaso' : 'Actividad final'}</Text>
         <Text style={[styles.caption, { left: px(20), top: px(134), fontSize: px(12) }]}>{review ? 'Repaso general' : 'Lección 1 de 4'}</Text>
@@ -41,7 +50,7 @@ export default function QuizScreen({ route, navigation }: RootScreenProps<'Quiz'
         </View>
         <Text style={[styles.caption, { right: px(20), top: px(156), fontSize: px(11) }]}>1/5</Text>
 
-        <View style={[styles.card, { left: px(14), top: px(185), width: px(362), height: px(627), borderRadius: px(20) }]}>
+        <View style={[styles.card, { left: px(14), top: px(185), width: px(362), height: px(cardHeight), borderRadius: px(20) }]}>
           <View style={[styles.wave, { width: px(170), height: px(160), right: px(-40), bottom: px(-40), borderRadius: px(85) }]} />
           <View style={[styles.chip, { left: px(18), top: px(14), paddingHorizontal: px(10), paddingVertical: px(5), borderRadius: px(8) }]}>
             <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(13) }}>Quiz</Text>
@@ -84,10 +93,10 @@ export default function QuizScreen({ route, navigation }: RootScreenProps<'Quiz'
           />
         </View>
 
-        <View style={[styles.dots, { top: px(860) }]}>
+        <View style={[styles.dots, { top: px(dotsTop) }]}>
           {[1, 2, 3].map((n) => <View key={n} style={[styles.dot, { backgroundColor: n === 2 ? colors.green : colors.border }]} />)}
         </View>
-        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={[styles.secondary, { left: px(20), top: px(895), width: px(170), height: px(51), borderRadius: px(26) }]}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={[styles.secondary, { left: px(20), top: px(buttonsTop), width: px(170), height: px(51), borderRadius: px(26) }]}>
           <Text style={[styles.secondaryText, { fontSize: px(15) }]}>‹ Volver</Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -99,12 +108,13 @@ export default function QuizScreen({ route, navigation }: RootScreenProps<'Quiz'
               variant: review ? 'quiz-review' : 'lesson-passed',
             })
           }
-          style={[styles.primary, { opacity: selected === null ? 0.45 : 1, left: px(198), top: px(895), width: px(172), height: px(51), borderRadius: px(26) }]}
+          style={[styles.primary, { opacity: selected === null ? 0.45 : 1, left: px(198), top: px(buttonsTop), width: px(172), height: px(51), borderRadius: px(26) }]}
         >
           <Text style={[styles.primaryText, { fontSize: px(15) }]}>Continuar ›</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -118,6 +128,7 @@ function IdeaIcon({ size }: { size: number }) {
 }
 
 const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.background },
   scroll: { flex: 1, backgroundColor: colors.background },
   scrollContent: { alignItems: 'center' },
   canvas: { backgroundColor: colors.background, overflow: 'hidden' },

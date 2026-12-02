@@ -6,6 +6,7 @@ import TabScreenLayout from '../../components/layout/TabScreenLayout';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
+import UserAvatar from '../../components/common/UserAvatar';
 
 /** Selector de juegos del frame `Juegos.png` (390x857). */
 export default function GamesScreen() {
@@ -15,26 +16,26 @@ export default function GamesScreen() {
   const px = (n: number) => n * scale;
 
   const games = [
-    { title: 'Quiz', description: 'Preguntas rápidas para repasar tus conocimientos', icon: 'quiz' as const, top: 334 },
-    { title: 'Sopa de letras', description: 'Encuentra palabras clave de tus lecciones', icon: 'sopa' as const, top: 462 },
-    { title: 'Ahorcados', description: 'Adivina conceptos aprendidos antes de que acabe el tiempo', icon: 'ahorcado' as const, top: 590 },
+    { title: 'Quiz', description: 'Preguntas rápidas para repasar tus conocimientos', icon: 'quiz' as const, top: 289 },
+    { title: 'Sopa de letras', description: 'Encuentra palabras clave de tus lecciones', icon: 'sopa' as const, top: 417 },
+    { title: 'Ahorcados', description: 'Adivina conceptos aprendidos antes de que acabe el tiempo', icon: 'ahorcado' as const, top: 545 },
   ];
 
   return (
     <TabScreenLayout active="Juegos">
-      <View style={[styles.canvas, { width: px(390), height: px(809) }]}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => navigation.goBack()} style={[styles.back, { left: px(18), top: px(59), width: px(38), height: px(38), borderRadius: px(19) }]}>
+      <View style={[styles.canvas, { width: px(390), height: px(764) }]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => navigation.goBack()} style={[styles.back, { left: px(18), top: px(14), width: px(38), height: px(38), borderRadius: px(19) }]}>
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none">
             <Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
         </TouchableOpacity>
-        <View style={[styles.logo, { left: px(76), top: px(66) }]}><BrandLogo scale={scale} /></View>
-        <Image source={require('../../../assets/avatar.png')} style={{ position: 'absolute', right: px(18), top: px(60), width: px(38), height: px(40), borderRadius: px(19) }} />
+        <View style={[styles.logo, { left: px(76), top: px(14) }]}><BrandLogo scale={scale} /></View>
+        <UserAvatar style={{ position: 'absolute', right: px(18), top: px(14), width: px(38), height: px(40), borderRadius: px(19) }} />
 
-        <Text style={[styles.title, { left: px(20), top: px(109), fontSize: px(22) }]}>Juegos</Text>
-        <Text style={[styles.subtitle, { left: px(20), top: px(137), fontSize: px(13) }]}>Practica lo que ya aprendiste</Text>
+        <Text style={[styles.title, { left: px(20), top: px(64), fontSize: px(22) }]}>Juegos</Text>
+        <Text style={[styles.subtitle, { left: px(20), top: px(92), fontSize: px(13) }]}>Practica lo que ya aprendiste</Text>
 
-        <View style={[styles.hero, { left: px(14), top: px(157), width: px(362), height: px(135), borderRadius: px(20) }]}>
+        <View style={[styles.hero, { left: px(14), top: px(112), width: px(362), height: px(135), borderRadius: px(20) }]}>
           <View style={{ paddingLeft: px(20), paddingTop: px(18), width: px(235) }}>
             <Text style={[styles.heroTitle, { fontSize: px(18), lineHeight: px(23) }]}>{'Repasa tus lecciones\nde forma divertida'}</Text>
             <Text style={[styles.heroBody, { fontSize: px(12), lineHeight: px(17), marginTop: px(6) }]}>
@@ -44,7 +45,7 @@ export default function GamesScreen() {
           <TapiMascot mood="feliz" size={px(150)} style={{ position: 'absolute', right: px(-8), top: px(-10) }} label="Tapi invita a jugar" />
         </View>
 
-        <Text style={[styles.sectionTitle, { left: px(20), top: px(306), fontSize: px(17) }]}>Elige un tipo de juego</Text>
+        <Text style={[styles.sectionTitle, { left: px(20), top: px(261), fontSize: px(17) }]}>Elige un tipo de juego</Text>
 
         {games.map((game) => (
           <TouchableOpacity

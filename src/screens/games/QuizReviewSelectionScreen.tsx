@@ -4,6 +4,7 @@ import BrandLogo from '../../components/common/BrandLogo';
 import TabScreenLayout from '../../components/layout/TabScreenLayout';
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
+import UserAvatar from '../../components/common/UserAvatar';
 
 /** Selección de quiz de repaso del frame `Quiz selección · Minimal moderna.png` (390x857). */
 export default function QuizReviewSelectionScreen({ navigation, route }: RootScreenProps<'QuizReviewSelection'>) {
@@ -31,7 +32,7 @@ export default function QuizReviewSelectionScreen({ navigation, route }: RootScr
           </Svg>
         </TouchableOpacity>
         <View style={[styles.logo, { left: px(76), top: px(66) }]}><BrandLogo scale={scale} /></View>
-        <Image source={require('../../../assets/avatar.png')} style={{ position: 'absolute', right: px(18), top: px(60), width: px(38), height: px(40), borderRadius: px(19) }} />
+        <UserAvatar style={{ position: 'absolute', right: px(18), top: px(60), width: px(38), height: px(40), borderRadius: px(19) }} />
 
         <Text style={[styles.title, { left: px(20), top: px(110), fontSize: px(22) }]}>{copy.title}</Text>
         <Text style={[styles.subtitle, { left: px(20), top: px(138), fontSize: px(13) }]}>{copy.subtitle}</Text>
@@ -42,7 +43,7 @@ export default function QuizReviewSelectionScreen({ navigation, route }: RootScr
               <Path d="M8.5 12a3.5 3.5 0 1 1 3.5-3.5c0 3.5-5 7-5 3.5a3.5 3.5 0 1 0 3.5 3.5c0-3.5 5-7 5-3.5a3.5 3.5 0 1 1-3.5 3.5" stroke={colors.surface} strokeWidth={1.8} strokeLinejoin="round" />
             </Svg>
           </View>
-          <View style={{ marginLeft: px(82), marginTop: px(20) }}>
+          <View style={{ marginLeft: px(82), marginTop: px(20), width: px(228), paddingRight: px(8) }}>
             <Text style={[styles.generalTitle, { fontSize: px(17) }]}>Repaso general</Text>
             <Text style={[styles.generalBody, { fontSize: px(13), lineHeight: px(18), marginTop: px(4) }]}>{copy.general}</Text>
           </View>

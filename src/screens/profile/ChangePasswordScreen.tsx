@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { Alert, Image, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { changePassword } from '../../api/account';
+import { apiConfigured, errorMessage } from '../../api/httpClient';
 import BrandLogo from '../../components/common/BrandLogo';
 import TabScreenLayout from '../../components/layout/TabScreenLayout';
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
+import UserAvatar from '../../components/common/UserAvatar';
 
 /** Cambiar contraseña del frame `Perfil · Cambiar contraseña.png` (390x950). */
 export default function ChangePasswordScreen({ navigation }: RootScreenProps<'ChangePassword'>) {
@@ -15,7 +18,40 @@ export default function ChangePasswordScreen({ navigation }: RootScreenProps<'Ch
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
   const [hidden, setHidden] = useState(true);
-  const demo = (what: string) => Alert.alert('Demo', `${what} se conectará a la API.`);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function save() {
+    if (next.length < 12 || next.length > 128) {
+      setMessage('La nueva contraseña debe tener de 12 a 128 caracteres.');
+      return;
+    }
+    if (next !== confirm) {
+      setMessage('Las contraseñas nuevas deben coincidir.');
+      return;
+    }
+    if (!current) {
+      setMessage('Ingresa tu contraseña actual.');
+      return;
+    }
+    if (!apiConfigured) {
+      setMessage('Demo: configura EXPO_PUBLIC_API_URL para cambiar la contraseña.');
+      return;
+    }
+    setBusy(true);
+    setMessage('');
+    try {
+      await changePassword(current, next);
+      setCurrent('');
+      setNext('');
+      setConfirm('');
+      Alert.alert('Contraseña actualizada', 'Usa tu nueva contraseña en el próximo inicio de sesión.');
+    } catch (cause) {
+      setMessage(errorMessage(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const field = (label: string, value: string, onChange: (v: string) => void, top: number) => (
     <View>
@@ -43,7 +79,7 @@ export default function ChangePasswordScreen({ navigation }: RootScreenProps<'Ch
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none"><Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
         </TouchableOpacity>
         <View style={[styles.logo, { left: px(76), top: px(61) }]}><BrandLogo scale={scale} /></View>
-        <Image source={require('../../../assets/avatar.png')} style={{ position: 'absolute', right: px(18), top: px(55), width: px(38), height: px(40), borderRadius: px(19) }} />
+        <UserAvatar style={{ position: 'absolute', right: px(18), top: px(55), width: px(38), height: px(40), borderRadius: px(19) }} />
 
         <Text style={[styles.title, { left: px(20), top: px(140), fontSize: px(24) }]}>Cambiar contraseña</Text>
         <Text style={[styles.caption, { left: px(20), top: px(178), fontSize: px(14) }]}>Protege tu cuenta actualizando tu contraseña.</Text>
@@ -57,7 +93,7 @@ export default function ChangePasswordScreen({ navigation }: RootScreenProps<'Ch
               <Path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" stroke={colors.inkMuted} strokeWidth={1.7} />
               <Path d="M12 11v5" stroke={colors.inkMuted} strokeWidth={1.8} strokeLinecap="round" />
             </Svg>
-            <Text style={[styles.caption, { width: px(290), fontSize: px(12), lineHeight: px(17) }]}>La contraseña actual es necesaria para verificar el cambio.</Text>
+            <Text style={[styles.caption, { position: 'relative', width: px(290), fontSize: px(12), lineHeight: px(17) }]}>La contraseña actual es necesaria para verificar el cambio.</Text>
           </View>
         </View>
 
@@ -69,12 +105,13 @@ export default function ChangePasswordScreen({ navigation }: RootScreenProps<'Ch
           </View>
         </View>
 
-        <TouchableOpacity accessibilityRole="button" onPress={() => demo('Actualizar contraseña')} style={[styles.button, { left: px(20), top: px(760), width: px(350), height: px(52), borderRadius: px(26) }]}>
-          <Text style={[styles.buttonText, { fontSize: px(16) }]}>Actualizar contraseña</Text>
+        <TouchableOpacity accessibilityRole="button" disabled={busy} accessibilityState={{ disabled: busy }} onPress={save} style={[styles.button, { left: px(20), top: px(760), width: px(350), height: px(52), borderRadius: px(26) }]}>
+          <Text style={[styles.buttonText, { fontSize: px(16) }]}>{busy ? 'Actualizando…' : 'Actualizar contraseña'}</Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={[styles.cancel, { top: px(830), left: px(20), right: px(20) }]}>
           <Text style={[styles.caption, { fontSize: px(14) }]}>Cancelar</Text>
         </TouchableOpacity>
+        {!!message && <Text accessibilityRole="alert" style={{ position: 'absolute', top: px(870), left: px(20), right: px(20), textAlign: 'center', color: colors.greenDeep, fontFamily: fontFamily.regular, fontSize: px(11) }}>{message}</Text>}
 
       </View>
     </TabScreenLayout>

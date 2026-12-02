@@ -1,18 +1,78 @@
+import { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useNavigation } from '@react-navigation/native';
 import BrandLogo from '../../components/common/BrandLogo';
 import TabScreenLayout from '../../components/layout/TabScreenLayout';
 import TapiMascot from '../../components/mascot/TapiMascot';
+import { apiConfigured, errorMessage } from '../../api/httpClient';
+import {
+  readHome, readLevel, readLevels,
+  type ChallengeSummary, type LessonSummary, type LevelSummary,
+} from '../../api/content';
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
+import UserAvatar from '../../components/common/UserAvatar';
 
-/** Vista de nivel del frame `Nivel.png` (390x844). */
+const DEMO_LEVEL: LevelSummary = {
+  id: '', order: 1, title: 'Fundamentos Éticos', description: 'Explora las lecciones de este nivel y completa el desafío final',
+  status: 'AVAILABLE', completedLessons: 1, totalLessons: 4, completionPercent: 25,
+};
+const DEMO_LESSONS: LessonSummary[] = [
+  { id: '', levelId: '', position: 1, title: '¿Qué es la ética en el desarrollo de software?', status: 'AVAILABLE', estimatedMinutes: 5, activityType: 'QUIZ', firstPassXp: 100 },
+  { id: '', levelId: '', position: 2, title: 'Privacidad y datos', status: 'LOCKED', estimatedMinutes: 5, activityType: 'QUIZ', firstPassXp: 100 },
+  { id: '', levelId: '', position: 3, title: 'Propiedad intelectual', status: 'LOCKED', estimatedMinutes: 5, activityType: 'QUIZ', firstPassXp: 100 },
+  { id: '', levelId: '', position: 4, title: 'Impacto social del software', status: 'LOCKED', estimatedMinutes: 5, activityType: 'QUIZ', firstPassXp: 100 },
+];
+const DEMO_CHALLENGE: ChallengeSummary = {
+  available: false, completed: false, totalQuestions: 8, minCorrect: 6, firstPassXp: 200, rewardBadgeId: 'BDG_02',
+};
+
+/** Vista de nivel del frame `Nivel.png` (390x844), alimentada por /home, /levels y /levels/{id}. */
 export default function LevelsScreen() {
   const navigation = useNavigation<RootScreenProps<'Levels'>['navigation']>();
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
+
+  const [level, setLevel] = useState<LevelSummary>(DEMO_LEVEL);
+  const [lessons, setLessons] = useState<LessonSummary[]>(DEMO_LESSONS);
+  const [challenge, setChallenge] = useState<ChallengeSummary>(DEMO_CHALLENGE);
+  const [demo, setDemo] = useState(!apiConfigured);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!apiConfigured) {
+      setDemo(true);
+      return;
+    }
+    let active = true;
+    setError('');
+    (async () => {
+      const [home, catalog] = await Promise.all([readHome(), readLevels()]);
+      const preferred = home.currentLevel?.id
+        ?? catalog.items.find(item => item.status !== 'LOCKED')?.id
+        ?? catalog.items[0]?.id;
+      if (!preferred) throw new Error('El backend no publica niveles.');
+      const detail = await readLevel(preferred);
+      if (!active) return;
+      setLevel(detail.level);
+      setLessons(detail.lessons);
+      setChallenge(detail.challenge);
+      setDemo(false);
+    })().catch(cause => {
+      if (!active) return;
+      setDemo(true);
+      setLevel(DEMO_LEVEL);
+      setLessons(DEMO_LESSONS);
+      setChallenge(DEMO_CHALLENGE);
+      setError(errorMessage(cause));
+    });
+    return () => { active = false; };
+  }, [attempt]);
+
+  const levelLabel = `Nivel ${level.order} · ${level.title}`;
 
   return (
     <TabScreenLayout active="Lecciones">
@@ -20,17 +80,15 @@ export default function LevelsScreen() {
         <View style={[styles.header, { top: px(14), left: px(22), right: px(18) }]}>
           <BrandLogo scale={scale} />
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Mi perfil" onPress={() => navigation.navigate('Profile')}>
-            <Image source={require('../../../assets/avatar.png')} style={{ width: px(38), height: px(40), borderRadius: px(19) }} />
+            <UserAvatar style={{ width: px(38), height: px(40), borderRadius: px(19) }} />
           </TouchableOpacity>
         </View>
 
         <View style={[styles.hero, { top: px(66), left: px(14), width: px(362), height: px(140), borderRadius: px(20) }]}>
           <View style={{ paddingLeft: px(31), paddingTop: px(28), width: px(225) }}>
-            <Text style={[styles.heroTitle, { fontSize: px(24), lineHeight: px(28) }]}>Nivel 1</Text>
-            <Text style={[styles.heroSubtitle, { fontSize: px(17), lineHeight: px(22) }]}>Fundamentos Éticos</Text>
-            <Text style={[styles.heroBody, { fontSize: px(13), lineHeight: px(18) }]}>
-              {'Explora las lecciones de éste\nnivel y completa el desafío final'}
-            </Text>
+            <Text style={[styles.heroTitle, { fontSize: px(24), lineHeight: px(28) }]}>Nivel {level.order}</Text>
+            <Text style={[styles.heroSubtitle, { fontSize: px(17), lineHeight: px(22) }]}>{level.title}</Text>
+            <Text style={[styles.heroBody, { fontSize: px(13), lineHeight: px(18) }]}>{level.description}</Text>
           </View>
           <TapiMascot
             mood="explicando"
@@ -45,67 +103,90 @@ export default function LevelsScreen() {
             <BadgeIcon size={px(20)} />
           </View>
           <View style={{ position: 'absolute', left: px(58), top: px(10) }}>
-            <Text style={[styles.levelTitle, { fontSize: px(17) }]}>Nivel 1</Text>
-            <Text style={[styles.caption, { fontSize: px(13) }]}>Fundamentos Éticos</Text>
+            <Text style={[styles.levelTitle, { fontSize: px(17) }]}>Nivel {level.order}</Text>
+            <Text style={[styles.caption, { fontSize: px(13) }]}>{level.title}</Text>
           </View>
-          <Text style={[styles.caption, { position: 'absolute', right: px(16), top: px(13), fontSize: px(12) }]}>1/4 lecciones</Text>
+          <Text style={[styles.caption, { position: 'absolute', right: px(16), top: px(13), fontSize: px(12) }]}>
+            {level.completedLessons}/{level.totalLessons} lecciones
+          </Text>
           <View style={[styles.track, { position: 'absolute', left: px(58), top: px(50), width: px(230), height: px(6), borderRadius: px(3) }]}>
-            <View style={{ width: '25%', height: '100%', backgroundColor: colors.green, borderRadius: px(3) }} />
+            <View style={{ width: `${level.completionPercent}%`, height: '100%', backgroundColor: colors.green, borderRadius: px(3) }} />
           </View>
-          <Text style={[styles.caption, { position: 'absolute', right: px(16), top: px(44), fontSize: px(12) }]}>25%</Text>
+          <Text style={[styles.caption, { position: 'absolute', right: px(16), top: px(44), fontSize: px(12) }]}>{level.completionPercent}%</Text>
         </View>
 
         <Text style={[styles.sectionTitle, { top: px(312), left: px(14), fontSize: px(17) }]}>Lecciones del nivel</Text>
 
-        {LESSONS.map((lesson, i) => (
-          <View key={lesson.number} style={[styles.card, styles.lesson, { top: px(347 + i * 82), left: px(14), width: px(362), height: px(66), borderRadius: px(20) }]}>
-            <View style={[styles.numberCircle, { left: px(11), top: px(15), width: px(36), height: px(36), borderRadius: px(18), backgroundColor: i === 0 ? colors.mint : colors.border }]}>
-              <Text style={[styles.number, { fontSize: px(16), color: i === 0 ? colors.ink : colors.inkMuted }]}>{lesson.number}</Text>
+        {lessons.slice(0, 4).map((lesson, i) => (
+          <View key={lesson.id || lesson.position} style={[styles.card, styles.lesson, { top: px(347 + i * 82), left: px(14), width: px(362), height: px(66), borderRadius: px(20) }]}>
+            <View style={[styles.numberCircle, { left: px(11), top: px(15), width: px(36), height: px(36), borderRadius: px(18), backgroundColor: lesson.status === 'LOCKED' ? colors.border : colors.mint }]}>
+              {lesson.status === 'COMPLETED'
+                ? <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.bold, fontSize: px(16) }}>✓</Text>
+                : <Text style={[styles.number, { fontSize: px(16), color: lesson.status === 'LOCKED' ? colors.inkMuted : colors.ink }]}>{lesson.position}</Text>}
             </View>
             <View style={{ marginLeft: px(58), marginTop: px(9), width: px(210) }}>
               <Text style={[styles.lessonTitle, { fontSize: px(14), lineHeight: px(17) }]}>{lesson.title}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: px(2), gap: px(4) }}>
                 <Clock size={px(12)} />
-                <Text style={[styles.caption, { fontSize: px(12) }]}>5 min</Text>
+                <Text style={[styles.caption, { fontSize: px(12) }]}>{lesson.estimatedMinutes ?? 5} min · +{lesson.firstPassXp} XP</Text>
               </View>
             </View>
-            {i === 0 ? (
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Comenzar lección" onPress={() => navigation.navigate('LessonIntro')} style={[styles.play, { right: px(14), top: px(15), width: px(86), height: px(36), borderRadius: px(18) }]}>
-                <Play size={px(13)} />
-                <Text style={[styles.playText, { fontSize: px(12) }]}>Comenzar</Text>
-              </TouchableOpacity>
-            ) : (
+            {lesson.status === 'LOCKED' ? (
               <View style={[styles.lockCircle, { right: px(20), top: px(19), width: px(28), height: px(28), borderRadius: px(14) }]}>
                 <Lock size={px(14)} />
               </View>
+            ) : (
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={lesson.status === 'COMPLETED' ? 'Repasar lección' : 'Comenzar lección'}
+                onPress={() => navigation.navigate('LessonIntro', {
+                  lessonId: lesson.id || undefined,
+                  levelTitle: levelLabel,
+                  totalLessons: level.totalLessons,
+                })}
+                style={[styles.play, { right: px(14), top: px(15), width: px(86), height: px(36), borderRadius: px(18) }]}
+              >
+                <Play size={px(13)} />
+                <Text style={[styles.playText, { fontSize: px(12) }]}>{lesson.status === 'COMPLETED' ? 'Repasar' : 'Comenzar'}</Text>
+              </TouchableOpacity>
             )}
           </View>
         ))}
 
-        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('AssessmentIntro')} style={[styles.card, styles.lesson, { top: px(675), left: px(14), width: px(362), height: px(66), borderRadius: px(20) }]}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          disabled={!challenge.available}
+          accessibilityState={{ disabled: !challenge.available }}
+          onPress={() => navigation.navigate('ChallengeIntro', { levelId: level.id, levelTitle: levelLabel })}
+          style={[styles.card, styles.lesson, { top: px(675), left: px(14), width: px(362), height: px(66), borderRadius: px(20) }]}
+        >
           <View style={[styles.numberCircle, { left: px(11), top: px(15), width: px(36), height: px(36), borderRadius: px(18), backgroundColor: colors.mint }]}>
             <Trophy size={px(20)} />
           </View>
           <View style={{ marginLeft: px(58), marginTop: px(13) }}>
             <Text style={[styles.lessonTitle, { fontSize: px(14) }]}>Desafío final</Text>
-            <Text style={[styles.caption, { fontSize: px(12), marginTop: px(3) }]}>Disponible al completar las lecciones</Text>
+            <Text style={[styles.caption, { fontSize: px(12), marginTop: px(3) }]}>
+              {challenge.completed ? 'Completado'
+                : challenge.available ? `${challenge.totalQuestions} preguntas · +${challenge.firstPassXp} XP`
+                  : 'Disponible al completar las lecciones'}
+            </Text>
           </View>
           <View style={[styles.lockCircle, { right: px(20), top: px(19), width: px(28), height: px(28), borderRadius: px(14) }]}>
-            <Lock size={px(14)} />
+            {challenge.available ? <Play size={px(13)} /> : <Lock size={px(14)} />}
           </View>
         </TouchableOpacity>
 
+        {demo && (
+          <TouchableOpacity accessibilityRole="button" onPress={() => setAttempt(n => n + 1)} style={{ position: 'absolute', top: px(748), left: px(14), right: px(14) }}>
+            <Text style={[styles.caption, { fontSize: px(11), textAlign: 'center', color: colors.greenDeep }]}>
+              {apiConfigured ? `Datos de muestra${error ? ` · ${error}` : ''} · toca para reintentar` : 'Datos de muestra · sin API configurada'}
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
     </TabScreenLayout>
   );
 }
-
-const LESSONS = [
-  { number: '1', title: '¿Qué es la ética en el desarrollo de software?' },
-  { number: '2', title: 'Privacidad y datos' },
-  { number: '3', title: 'Propiedad intelectual' },
-  { number: '4', title: 'Impacto social del software' },
-];
 
 function BadgeIcon({ size }: { size: number }) {
   return (

@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, Image, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { getProfile, updateName } from '../../api/account';
+import { apiConfigured, errorMessage } from '../../api/httpClient';
 import BrandLogo from '../../components/common/BrandLogo';
 import TabScreenLayout from '../../components/layout/TabScreenLayout';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
+import UserAvatar from '../../components/common/UserAvatar';
 
 /** Editar nombre del frame `Perfil · Editar nombre.png` (390x856). */
 export default function EditNameScreen({ navigation }: RootScreenProps<'EditName'>) {
@@ -13,7 +16,39 @@ export default function EditNameScreen({ navigation }: RootScreenProps<'EditName
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
   const [name, setName] = useState('Cesar');
-  const demo = (what: string) => Alert.alert('Demo', `${what} se conectará a la API.`);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!apiConfigured) return;
+    let active = true;
+    getProfile().then(user => { if (active) setName(user.name); })
+      .catch(cause => { if (active) setMessage(errorMessage(cause)); });
+    return () => { active = false; };
+  }, []);
+
+  async function save() {
+    const next = name.trim();
+    if (next.length < 2 || next.length > 120) {
+      setMessage('Usa un nombre de 2 a 120 caracteres.');
+      return;
+    }
+    if (!apiConfigured) {
+      setMessage('Demo: configura EXPO_PUBLIC_API_URL para guardar el nombre.');
+      return;
+    }
+    setBusy(true);
+    setMessage('');
+    try {
+      const user = await updateName(next);
+      setName(user.name);
+      Alert.alert('Nombre actualizado', 'Tu nombre ya aparece actualizado en el perfil.');
+    } catch (cause) {
+      setMessage(errorMessage(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <TabScreenLayout active="Perfil">
@@ -22,7 +57,7 @@ export default function EditNameScreen({ navigation }: RootScreenProps<'EditName
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none"><Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
         </TouchableOpacity>
         <View style={[styles.logo, { left: px(76), top: px(61) }]}><BrandLogo scale={scale} /></View>
-        <Image source={require('../../../assets/avatar.png')} style={{ position: 'absolute', right: px(18), top: px(55), width: px(38), height: px(40), borderRadius: px(19) }} />
+        <UserAvatar style={{ position: 'absolute', right: px(18), top: px(55), width: px(38), height: px(40), borderRadius: px(19) }} />
 
         <Text style={[styles.title, { left: px(20), top: px(140), fontSize: px(24) }]}>Editar nombre</Text>
         <Text style={[styles.caption, { left: px(20), top: px(178), fontSize: px(14) }]}>Actualiza cómo aparece tu nombre en ÉticaDev.</Text>
@@ -52,12 +87,13 @@ export default function EditNameScreen({ navigation }: RootScreenProps<'EditName
           <TapiMascot mood="saludando" size={px(90)} style={{ position: 'absolute', right: px(6), top: px(0) }} label="Tapi en el perfil" />
         </View>
 
-        <TouchableOpacity accessibilityRole="button" onPress={() => demo('Guardar nombre')} style={[styles.button, { left: px(20), top: px(675), width: px(350), height: px(52), borderRadius: px(26) }]}>
-          <Text style={[styles.buttonText, { fontSize: px(16) }]}>Guardar cambios</Text>
+        <TouchableOpacity accessibilityRole="button" disabled={busy} accessibilityState={{ disabled: busy }} onPress={save} style={[styles.button, { left: px(20), top: px(675), width: px(350), height: px(52), borderRadius: px(26) }]}>
+          <Text style={[styles.buttonText, { fontSize: px(16) }]}>{busy ? 'Guardando…' : 'Guardar cambios'}</Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={[styles.cancel, { top: px(745), left: px(20), right: px(20) }]}>
           <Text style={[styles.caption, { fontSize: px(14) }]}>Cancelar</Text>
         </TouchableOpacity>
+        {!!message && <Text accessibilityRole="alert" style={{ position: 'absolute', top: px(785), left: px(20), right: px(20), textAlign: 'center', color: colors.greenDeep, fontFamily: fontFamily.regular, fontSize: px(11) }}>{message}</Text>}
 
       </View>
     </TabScreenLayout>

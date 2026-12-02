@@ -3,8 +3,9 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BrandLogo from '../../components/common/BrandLogo';
 import PrimaryButton from '../../components/common/PrimaryButton';
-import { logout, readHome, type HomeSummary } from '../../api/account';
-import { ApiError, errorMessage, setAccessToken } from '../../api/httpClient';
+import { logout } from '../../api/account';
+import { readHome, type HomeSummary } from '../../api/content';
+import { ApiError, clearSession, errorMessage } from '../../api/httpClient';
 import type { RootScreenProps } from '../../navigation/types';
 import { colors, fontFamily } from '../../theme';
 
@@ -22,7 +23,7 @@ export default function AccountHomeScreen({ navigation }: RootScreenProps<'Accou
     }).catch(cause => {
       if (!active) return;
       if (cause instanceof ApiError && cause.status === 401) {
-        setAccessToken(null);
+        void clearSession();
         navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
       } else setError(errorMessage(cause));
     });
@@ -40,7 +41,7 @@ export default function AccountHomeScreen({ navigation }: RootScreenProps<'Accou
         return;
       }
     }
-    setAccessToken(null);
+    await clearSession();
     navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
   }
 

@@ -4,6 +4,7 @@ import BrandLogo from '../../components/common/BrandLogo';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
+import UserAvatar from '../../components/common/UserAvatar';
 
 const GRID = [
   'PRIVACIDAD', 'ALGORITMO', 'TRESPECTO', 'RESPETOKI', 'TECNOLOGIA', 'CONSENTIMI', 'SEGURIDADH', 'USUARIOSJK',
@@ -24,7 +25,7 @@ export default function WordSearchGameScreen({ navigation }: RootScreenProps<'Wo
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none"><Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
         </TouchableOpacity>
         <View style={[styles.logo, { left: px(76), top: px(61) }]}><BrandLogo scale={scale} /></View>
-        <Image source={require('../../../assets/avatar.png')} style={{ position: 'absolute', right: px(18), top: px(55), width: px(38), height: px(40), borderRadius: px(19) }} />
+        <UserAvatar style={{ position: 'absolute', right: px(18), top: px(55), width: px(38), height: px(40), borderRadius: px(19) }} />
 
         <Text style={[styles.context, { left: px(20), top: px(105), fontSize: px(12) }]}>Repaso general</Text>
         <View style={[styles.chip, { left: px(20), top: px(126), paddingHorizontal: px(10), paddingVertical: px(5), borderRadius: px(8) }]}>

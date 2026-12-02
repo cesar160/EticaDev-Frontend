@@ -2,9 +2,12 @@ import type { RootScreenProps } from '../../navigation/types';
 import { useState } from 'react';
 import { Alert, Image, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { requestAccountDeletion } from '../../api/account';
+import { apiConfigured, errorMessage } from '../../api/httpClient';
 import BrandLogo from '../../components/common/BrandLogo';
 import TabScreenLayout from '../../components/layout/TabScreenLayout';
 import { colors, fontFamily, frame } from '../../theme';
+import UserAvatar from '../../components/common/UserAvatar';
 
 /** Confirmar eliminación del frame `Perfil · Confirmar eliminación de cuenta.png` (390x950). */
 export default function DeleteAccountScreen({ navigation }: RootScreenProps<'DeleteAccount'>) {
@@ -13,6 +16,30 @@ export default function DeleteAccountScreen({ navigation }: RootScreenProps<'Del
   const px = (n: number) => n * scale;
   const [password, setPassword] = useState('');
   const [understood, setUnderstood] = useState(false);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function submit() {
+    if (!password || !understood || busy) return;
+    if (!apiConfigured) {
+      setMessage('Demo: configura EXPO_PUBLIC_API_URL para solicitar la eliminación.');
+      return;
+    }
+    setBusy(true);
+    setMessage('');
+    try {
+      const receipt = await requestAccountDeletion(password, true);
+      setPassword('');
+      Alert.alert(
+        'Solicitud recibida',
+        `Folio: ${receipt.folio}\nEstado: ${receipt.status}\n\n${receipt.message ?? receipt.trackingInstructions ?? 'Tu solicitud quedó registrada.'}\n\nTu cuenta sigue activa; la eliminación no es inmediata.`
+      );
+    } catch (cause) {
+      setMessage(errorMessage(cause));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <TabScreenLayout active="Perfil">
@@ -21,7 +48,7 @@ export default function DeleteAccountScreen({ navigation }: RootScreenProps<'Del
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none"><Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
         </TouchableOpacity>
         <View style={[styles.logo, { left: px(76), top: px(61) }]}><BrandLogo scale={scale} /></View>
-        <Image source={require('../../../assets/avatar.png')} style={{ position: 'absolute', right: px(18), top: px(55), width: px(38), height: px(40), borderRadius: px(19) }} />
+        <UserAvatar style={{ position: 'absolute', right: px(18), top: px(55), width: px(38), height: px(40), borderRadius: px(19) }} />
 
         <Text style={[styles.title, { left: px(20), top: px(140), fontSize: px(24) }]}>Eliminar cuenta</Text>
         <Text style={[styles.caption, { left: px(20), top: px(178), fontSize: px(14) }]}>Revisa las consecuencias antes de confirmar.</Text>
@@ -30,7 +57,7 @@ export default function DeleteAccountScreen({ navigation }: RootScreenProps<'Del
           <View style={[styles.dangerIcon, { left: px(16), top: px(22), width: px(36), height: px(36), borderRadius: px(18) }]}>
             <Svg width={px(18)} height={px(18)} viewBox="0 0 24 24" fill="none"><Path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14" stroke="#C0392B" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" /></Svg>
           </View>
-          <Text style={[styles.label, { left: px(62), top: px(26), fontSize: px(15) }]}>¿Eliminar tu cuenta?</Text>
+          <Text style={[styles.label, { left: px(62), top: px(26), fontSize: px(15) }]}>¿Solicitar eliminación?</Text>
           <Text style={[styles.captionInline, { left: px(16), top: px(78), width: px(320), fontSize: px(13), lineHeight: px(18) }]}>Esta acción afectará tu información de ÉticaDev.</Text>
           {['Tu cuenta y datos personales', 'Progreso y lecciones completadas', 'Puntos XP e insignias obtenidas'].map((text, i) => (
             <View key={text} style={{ position: 'absolute', left: px(18), top: px(116 + i * 30), flexDirection: 'row', alignItems: 'center', gap: px(10) }}>
@@ -43,7 +70,7 @@ export default function DeleteAccountScreen({ navigation }: RootScreenProps<'Del
         <View style={[styles.card, { left: px(14), top: px(445), width: px(362), height: px(100), borderRadius: px(20) }]}>
           <View style={{ position: 'absolute', left: px(16), top: px(20), flexDirection: 'row', alignItems: 'center', gap: px(8) }}>
             <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none"><Path d="M12 3 2 21h20L12 3Z" stroke="#C0392B" strokeWidth={1.7} strokeLinejoin="round" /><Path d="M12 9v5" stroke="#C0392B" strokeWidth={1.8} strokeLinecap="round" /></Svg>
-            <Text style={[styles.label, { fontSize: px(14) }]}>Importante</Text>
+            <Text style={[styles.label, { position: 'relative', fontSize: px(14) }]}>Importante</Text>
           </View>
           <Text style={[styles.captionInline, { left: px(16), top: px(52), width: px(330), fontSize: px(12), lineHeight: px(17) }]}>Una vez procesada, no podrás recuperar el progreso. El tratamiento de los datos seguirá el Aviso de Privacidad.</Text>
         </View>
@@ -64,9 +91,10 @@ export default function DeleteAccountScreen({ navigation }: RootScreenProps<'Del
         <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={[styles.button, { left: px(20), top: px(765), width: px(350), height: px(52), borderRadius: px(26) }]}>
           <Text style={[styles.buttonText, { fontSize: px(16) }]}>Cancelar</Text>
         </TouchableOpacity>
-        <TouchableOpacity accessibilityRole="button" disabled={!password || !understood} accessibilityState={{ disabled: !password || !understood }} onPress={() => Alert.alert('Demo', 'Esta vista de ejemplo no elimina cuentas.')} style={[styles.dangerButton, { opacity: password && understood ? 1 : 0.45, left: px(20), top: px(827), width: px(350), height: px(52), borderRadius: px(26) }]}>
-          <Text style={{ color: '#C0392B', fontFamily: fontFamily.semibold, fontSize: px(15) }}>Eliminar mi cuenta</Text>
+        <TouchableOpacity accessibilityRole="button" disabled={!password || !understood || busy} accessibilityState={{ disabled: !password || !understood || busy }} onPress={submit} style={[styles.dangerButton, { opacity: password && understood && !busy ? 1 : 0.45, left: px(20), top: px(827), width: px(350), height: px(52), borderRadius: px(26) }]}>
+          <Text style={{ color: '#C0392B', fontFamily: fontFamily.semibold, fontSize: px(15) }}>{busy ? 'Enviando solicitud…' : 'Solicitar eliminación'}</Text>
         </TouchableOpacity>
+        {!!message && <Text accessibilityRole="alert" style={{ position: 'absolute', top: px(884), left: px(20), right: px(20), textAlign: 'center', color: '#C0392B', fontFamily: fontFamily.regular, fontSize: px(11) }}>{message}</Text>}
 
       </View>
     </TabScreenLayout>
