@@ -7,6 +7,7 @@ import TapiMascot from '../../components/mascot/TapiMascot';
 import type { TapiMood } from '../../components/mascot/tapiLogic';
 import { apiConfigured, errorMessage } from '../../api/httpClient';
 import { readLesson, type LessonDetail } from '../../api/content';
+import { prepareLessonAssessment } from '../../api/assessments';
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
 import UserAvatar from '../../components/common/UserAvatar';
@@ -69,6 +70,25 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
   const step = route.params?.step ?? 1;
   const [lesson, setLesson] = useState<LessonDetail>();
   const [error, setError] = useState('');
+  const [starting, setStarting] = useState(false);
+  const [assessmentError, setAssessmentError] = useState('');
+
+  async function startAssessment() {
+    if (!lessonId) {
+      navigation.navigate('AssessmentIntro');
+      return;
+    }
+    setStarting(true);
+    setAssessmentError('');
+    try {
+      const session = await prepareLessonAssessment(lessonId);
+      navigation.navigate('Challenge', { session, levelTitle: `Lección ${lesson?.position ?? 1}` });
+    } catch (cause) {
+      setAssessmentError(errorMessage(cause));
+    } finally {
+      setStarting(false);
+    }
+  }
 
   useEffect(() => {
     if (!apiConfigured || !lessonId) return;
@@ -185,6 +205,11 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
           )}
         </View>
 
+        {!!assessmentError && (
+          <Text accessibilityRole="alert" style={{ position: 'absolute', top: px(dotsTop - 24), left: px(20), right: px(20), textAlign: 'center', color: '#C0392B', fontFamily: fontFamily.regular, fontSize: px(11) }}>
+            {assessmentError}
+          </Text>
+        )}
         <View style={[styles.dots, { top: px(dotsTop) }]}>
           {[1, 2, 3].map((n) => (
             <View key={n} style={[styles.dot, { backgroundColor: n === step ? colors.green : colors.border }]} />
@@ -198,11 +223,11 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
           accessibilityRole="button"
           onPress={() => {
             if (step < 3) navigation.push('LessonContent', { step: (step + 1) as 1 | 2 | 3, lessonId, levelTitle, totalLessons });
-            else navigation.navigate('AssessmentIntro');
+            else void startAssessment();
           }}
           style={[styles.primary, { left: px(198), top: px(buttonsTop), width: px(172), height: px(51), borderRadius: px(26) }]}
         >
-          <Text style={[styles.primaryText, { fontSize: px(15) }]}>Continuar ›</Text>
+          <Text style={[styles.primaryText, { fontSize: px(15) }]}>{starting ? 'Preparando…' : 'Continuar ›'}</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>

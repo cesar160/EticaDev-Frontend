@@ -87,9 +87,9 @@ export default function AssessmentResultScreen({ route, navigation }: RootScreen
 
   function onAction() {
     if (variant === 'quiz-review') navigation.replace('Quiz', { variant: 'review' });
-    else if (variant === 'lesson-passed') navigation.navigate('LessonIntro');
+    else if (variant === 'lesson-passed') navigation.navigate('Levels');
     else if (variant === 'level-passed') navigation.navigate('Levels');
-    else if (variant === 'failed') navigation.navigate('Quiz', { variant: 'assessment' });
+    else if (variant === 'failed') navigation.navigate('Levels');
     else if (variant === 'sopa-passed' || variant === 'sopa-retry') navigation.navigate('WordSearchGame');
     else navigation.navigate('HangmanGame');
   }
