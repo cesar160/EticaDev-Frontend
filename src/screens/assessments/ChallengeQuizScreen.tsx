@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { submitAssessment, type AssessmentAnswer } from '../../api/assessments';
+import { revealHangman, submitAssessment, type AssessmentAnswer, type HangmanReveal } from '../../api/assessments';
 import { errorMessage, newIdempotencyKey } from '../../api/httpClient';
 import BrandLogo from '../../components/common/BrandLogo';
 import Notice from '../../components/common/Notice';
@@ -31,6 +31,7 @@ export default function ChallengeQuizScreen({ route, navigation }: RootScreenPro
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [found, setFound] = useState<Record<string, Selection>>({});
   const [letters, setLetters] = useState<Record<string, string[]>>({});
+  const [reveals, setReveals] = useState<Record<string, HangmanReveal>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [noticeTone, setNoticeTone] = useState<'error' | 'info'>('error');
@@ -58,6 +59,7 @@ export default function ChallengeQuizScreen({ route, navigation }: RootScreenPro
   const question = questions[index];
   const selected = question ? answers[question.id] : undefined;
   const puzzle = puzzles[wordIndex];
+  const reveal = puzzle ? reveals[puzzle.id] : undefined;
   const currentLetters = puzzle ? letters[puzzle.id] ?? [] : [];
   const activeIndex = tipo === 'HANGMAN' ? wordIndex : index;
   const caption = tipo === 'WORD_SEARCH'
@@ -82,8 +84,21 @@ export default function ChallengeQuizScreen({ route, navigation }: RootScreenPro
     setError(message);
   }
 
-  function guess(puzzleId: string, letter: string) {
-    setLetters(prev => prev[puzzleId]?.includes(letter) ? prev : ({ ...prev, [puzzleId]: [...(prev[puzzleId] ?? []), letter] }));
+  async function guess(puzzleId: string, letter: string) {
+    if (busy || letters[puzzleId]?.includes(letter)) return;
+    const next = [...(letters[puzzleId] ?? []), letter];
+    setLetters(prev => ({ ...prev, [puzzleId]: next }));
+    setBusy(true);
+    setError('');
+    try {
+      const actualizado = await revealHangman(session.assessmentToken, puzzleId, next);
+      setReveals(prev => ({ ...prev, [puzzleId]: actualizado }));
+    } catch (cause) {
+      setNoticeTone('error');
+      setError(errorMessage(cause));
+    } finally {
+      setBusy(false);
+    }
   }
 
   function buildAnswers(): AssessmentAnswer[] {
@@ -221,9 +236,16 @@ export default function ChallengeQuizScreen({ route, navigation }: RootScreenPro
                 onLayout={event => setActivityHeight(event.nativeEvent.layout.height)}
                 style={{ position: 'absolute', left: px(18), right: px(18), top: px(66) }}
               >
-                <HangmanBoard puzzles={puzzles} index={wordIndex} mistakesRemaining={puzzle?.maxMistakes ?? 6}
-                  guessedLetters={currentLetters} disabled={busy} onGuess={guess} />
+                <HangmanBoard puzzles={puzzles} index={wordIndex}
+                  mistakesRemaining={reveal?.mistakesRemaining ?? puzzle?.maxMistakes ?? 6}
+                  guessedLetters={currentLetters} revealedMask={reveal?.revealedMask}
+                  disabled={busy} onGuess={guess} />
                 <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(12), textAlign: 'center', marginTop: px(10) }}>{puzzle?.hint}</Text>
+                {reveal?.finished && (
+                  <Text accessibilityRole="status" style={{ color: colors.ink, fontFamily: fontFamily.bold, fontSize: px(13), textAlign: 'center', marginTop: px(6) }}>
+                    {reveal.won ? '¡Palabra encontrada!' : 'Se agotaron los intentos'}
+                  </Text>
+                )}
               </View>
             )}
 
