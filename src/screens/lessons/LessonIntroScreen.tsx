@@ -23,6 +23,7 @@ export default function LessonIntroScreen({ route }: RootScreenProps<'LessonIntr
   const [titleHeight, setTitleHeight] = useState(0);
   const [bodyHeight, setBodyHeight] = useState(0);
   const [chipsHeight, setChipsHeight] = useState(0);
+  const [bubbleHeight, setBubbleHeight] = useState(0);
 
   useEffect(() => {
     setLesson(undefined);
@@ -49,7 +50,7 @@ export default function LessonIntroScreen({ route }: RootScreenProps<'LessonIntr
   const tapiSize = Math.min(260, baseCardHeight * 0.48);
   const bodyTop = Math.max(162, 72 + titleHeight / scale + 18);
   const chipsTop = Math.max(258, bodyTop + bodyHeight / scale + 18);
-  const cardHeight = Math.max(baseCardHeight, chipsTop + chipsHeight / scale + tapiSize + 44);
+  const cardHeight = Math.max(baseCardHeight, chipsTop + chipsHeight / scale + Math.max(tapiSize, bubbleHeight / scale + 28) + 44);
   const canvasHeight = Math.max(baseCanvasHeight, 58 + cardHeight + 180);
   const startTop = 58 + cardHeight + 28;
   const backTop = startTop + 62;
@@ -96,7 +97,7 @@ export default function LessonIntroScreen({ route }: RootScreenProps<'LessonIntr
           </Text>
           <Text
             onLayout={event => setBodyHeight(event.nativeEvent.layout.height)}
-            style={[styles.body, { left: px(18), top: px(bodyTop), width: px(320), fontSize: px(14), lineHeight: px(20) }]}
+            style={[styles.body, { left: px(18), top: px(bodyTop), width: px(320), fontSize: Math.max(14, px(14)), lineHeight: Math.max(20, px(20)) }]}
           >
             {lesson?.sections[0]?.body
               ?? 'En esta lección aprenderás que significa actuar éticamente al desarrollar software y por que tus decisiones pueden impactar a otras personas'}
@@ -112,8 +113,9 @@ export default function LessonIntroScreen({ route }: RootScreenProps<'LessonIntr
             <MetaChip icon="energy" label={`${failureCost} energía`} />
           </View>
 
-          <View style={[styles.bubble, { left: px(192), top: px(bubbleTop), width: px(150), minHeight: px(84), borderRadius: px(14), paddingHorizontal: px(12), paddingVertical: px(10) }]}>
-            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(13), lineHeight: px(18), textAlign: 'center' }}>
+          <View onLayout={event => setBubbleHeight(event.nativeEvent.layout.height)}
+            style={[styles.bubble, { left: px(192), top: px(bubbleTop), width: px(150), minHeight: px(84), borderRadius: px(14), paddingHorizontal: px(12), paddingVertical: px(10) }]}>
+            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: Math.max(13, px(13)), lineHeight: Math.max(18, px(18)), textAlign: 'center' }}>
               {'Vamos a comenzar\ncon lo básico'}
             </Text>
             <View style={[styles.tail, { left: px(16), bottom: px(-7) }]} />
@@ -131,7 +133,7 @@ export default function LessonIntroScreen({ route }: RootScreenProps<'LessonIntr
           accessibilityRole="button"
           accessibilityLabel="Comenzar lección"
           onPress={() => navigation.navigate('LessonContent', { step: 1, lessonId, levelTitle, totalLessons })}
-          style={[styles.start, { left: px(20), top: px(startTop), width: px(350), height: px(52), borderRadius: px(26) }]}
+          style={[styles.start, { left: px(20), top: px(startTop), width: px(350), minHeight: 48, height: px(52), borderRadius: px(26) }]}
         >
           <Svg width={px(12)} height={px(12)} viewBox="0 0 14 14" fill="none"><Path d="M4 2.5 11 7l-7 4.5v-9Z" fill={colors.surface} /></Svg>
           <Text style={[styles.startText, { fontSize: px(16) }]}>Comenzar leccion</Text>

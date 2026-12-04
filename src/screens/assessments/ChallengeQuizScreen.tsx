@@ -38,6 +38,7 @@ export default function ChallengeQuizScreen({ route, navigation }: RootScreenPro
   const [questionHeight, setQuestionHeight] = useState(0);
   const [optionsHeight, setOptionsHeight] = useState(0);
   const [activityHeight, setActivityHeight] = useState(0);
+  const [helpHeight, setHelpHeight] = useState(0);
   const [noticeHeight, setNoticeHeight] = useState(0);
   const submit = useRef({ token: session.assessmentToken, key: newIdempotencyKey('submit') });
   const lock = useRef(false);
@@ -49,8 +50,8 @@ export default function ChallengeQuizScreen({ route, navigation }: RootScreenPro
   const baseCardHeight = baseCanvasHeight - 185 - 140;
   const optionsTop = Math.max(168, 66 + questionHeight / scale + 18);
   const cardHeight = tipo === 'QUIZ'
-    ? Math.max(baseCardHeight, optionsTop + optionsHeight / scale + 180)
-    : Math.max(baseCardHeight, 66 + activityHeight / scale + 210);
+    ? Math.max(baseCardHeight, optionsTop + optionsHeight / scale + Math.max(180, helpHeight / scale + 36))
+    : Math.max(baseCardHeight, 66 + activityHeight / scale + Math.max(210, helpHeight / scale + 36));
   const serverError = Boolean(error) && noticeTone === 'error';
   const noticeSpace = serverError ? Math.max(noticeHeight / scale, 52) + 32 : 0;
   const canvasHeight = Math.max(baseCanvasHeight, 185 + cardHeight + 140 + noticeSpace);
@@ -187,7 +188,7 @@ export default function ChallengeQuizScreen({ route, navigation }: RootScreenPro
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
         <View style={[styles.canvas, { width: px(390), height: px(canvasHeight) }]}>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={back} style={[styles.back, { left: px(18), top: px(57), width: px(38), height: px(38), borderRadius: px(19) }]}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={back} style={[styles.back, { left: px(18), top: px(57), width: px(38), height: px(38), minWidth: 44, minHeight: 44, borderRadius: px(19) }]}>
             <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none"><Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
           </TouchableOpacity>
           <View style={[styles.logo, { left: px(76), top: px(64) }]}><BrandLogo scale={scale} /></View>
@@ -210,12 +211,12 @@ export default function ChallengeQuizScreen({ route, navigation }: RootScreenPro
             <Text style={[styles.minLabel, { right: px(18), top: px(22), fontSize: px(11) }]}>Mín. {session.minCorrect}/{total}</Text>
 
             {tipo === 'QUIZ' && question && <>
-              <Text onLayout={event => setQuestionHeight(event.nativeEvent.layout.height)} style={[styles.question, { left: px(18), top: px(66), width: px(320), fontSize: px(22), lineHeight: px(28) }]}>{question.prompt}</Text>
+              <Text onLayout={event => setQuestionHeight(event.nativeEvent.layout.height)} style={[styles.question, { left: px(18), top: px(66), width: px(320), fontSize: Math.max(20, px(22)), lineHeight: Math.max(27, px(28)) }]}>{question.prompt}</Text>
               <View onLayout={event => setOptionsHeight(event.nativeEvent.layout.height)} style={{ position: 'absolute', left: px(18), top: px(optionsTop), width: px(320), gap: px(10) }}>
                 {question.options.map((option, i) => (
-                  <TouchableOpacity key={option.id} accessibilityRole="button" accessibilityState={{ selected: selected === option.id }} onPress={() => choose(option.id)} style={[styles.option, selected === option.id && { borderColor: colors.green, borderWidth: 2 }, { borderRadius: px(14), paddingVertical: px(12), minHeight: px(56) }]}>
+                  <TouchableOpacity key={option.id} accessibilityRole="button" accessibilityState={{ selected: selected === option.id }} onPress={() => choose(option.id)} style={[styles.option, selected === option.id && { borderColor: colors.green, borderWidth: 2 }, { borderRadius: px(14), paddingVertical: px(12), minHeight: 56 }]}>
                     <View style={[styles.letter, { marginLeft: px(10), width: px(30), height: px(30), borderRadius: px(8) }]}><Text style={[styles.letterText, { fontSize: px(14) }]}>{String.fromCharCode(65 + i)}</Text></View>
-                    <Text style={[styles.optionText, { fontSize: px(13), marginRight: px(10) }]}>{option.text}</Text>
+                    <Text style={[styles.optionText, { fontSize: Math.max(14, px(14)), lineHeight: Math.max(20, px(20)), marginRight: px(10) }]}>{option.text}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -256,9 +257,10 @@ export default function ChallengeQuizScreen({ route, navigation }: RootScreenPro
               </View>
             )}
 
-            <View style={[styles.help, { left: px(238), bottom: px(16), width: px(116), height: px(64), borderRadius: px(14) }]}>
-              <Text style={[styles.helpTitle, { fontSize: px(10) }]}>{tipo === 'QUIZ' ? 'Ejemplo' : '¡Tú puedes!'}</Text>
-              <Text style={[styles.helpText, { fontSize: px(9), marginTop: px(4) }]} numberOfLines={3}>
+            <View onLayout={event => setHelpHeight(event.nativeEvent.layout.height)}
+              style={[styles.help, { right: px(12), bottom: px(16), width: px(150), borderRadius: px(14) }]}>
+              <Text style={[styles.helpTitle, { fontSize: 14 }]}>{tipo === 'QUIZ' ? 'Recuerda' : '¡Tú puedes!'}</Text>
+              <Text style={[styles.helpText, { fontSize: 13, lineHeight: 18, marginTop: px(4) }]}>
                 {tipo === 'HANGMAN' ? puzzle?.hint : tipo === 'WORD_SEARCH' ? 'Encuentra las palabras de tus lecciones.' : 'Recuerda por qué cada respuesta importa.'}
               </Text>
             </View>
@@ -271,10 +273,10 @@ export default function ChallengeQuizScreen({ route, navigation }: RootScreenPro
           <View style={[styles.dots, { top: px(dotsTop) }]}>
             {Array.from({ length: total }, (_, i) => <View key={i} style={[styles.dot, { backgroundColor: i === activeIndex ? colors.green : colors.border }]} />)}
           </View>
-          <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => navigation.goBack()} style={[styles.secondary, { left: px(20), top: px(buttonsTop), width: px(170), height: px(51), borderRadius: px(26) }]}>
+          <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={back} style={[styles.secondary, { left: px(20), top: px(buttonsTop), width: px(170), minHeight: 48, height: px(51), borderRadius: px(26) }]}>
             <Text style={[styles.secondaryText, { fontSize: px(15) }]}>‹ Volver</Text>
           </TouchableOpacity>
-          <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: !canContinue || busy }} disabled={!canContinue || busy} onPress={() => next()} style={[styles.primary, { opacity: canContinue && !busy ? 1 : 0.45, left: px(198), top: px(buttonsTop), width: px(172), height: px(51), borderRadius: px(26) }]}>
+          <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: !canContinue || busy }} disabled={!canContinue || busy} onPress={() => next()} style={[styles.primary, { opacity: canContinue && !busy ? 1 : 0.45, left: px(198), top: px(buttonsTop), width: px(172), minHeight: 48, height: px(51), borderRadius: px(26) }]}>
             <Text style={[styles.primaryText, { fontSize: px(15) }]}>{buttonLabel}</Text>
           </TouchableOpacity>
         </View>
