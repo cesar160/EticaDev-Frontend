@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { useFocusEffect } from '@react-navigation/native';
 import { readHome, readLevel, readLevels, type HomeSummary, type LessonSummary } from '../../api/content';
 import { errorMessage } from '../../api/httpClient';
 import BrandLogo from '../../components/common/BrandLogo';
@@ -18,11 +19,11 @@ export default function AccountHomeScreen({ navigation }: RootScreenProps<'Accou
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
 
-  useEffect(() => {
+  // Se recarga al volver a la pestaña: así el estado de las lecciones (bloqueada/desbloqueada)
+  // refleja el progreso real después de completar una lección.
+  useFocusEffect(useCallback(() => {
     let active = true;
     setError('');
-    setHome(undefined);
-    setLessons([]);
     (async () => {
       const [summary, catalog] = await Promise.all([readHome(), readLevels()]);
       const levelId = summary.currentLevel?.id
@@ -37,7 +38,7 @@ export default function AccountHomeScreen({ navigation }: RootScreenProps<'Accou
       setError(errorMessage(cause));
     });
     return () => { active = false; };
-  }, [attempt, navigation]);
+  }, [attempt]));
 
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;

@@ -83,7 +83,7 @@ export default function WelcomeScreen() {
           <TapiMascot
             mood="saludando"
             size={px(250)}
-            style={{ position: 'absolute', left: px(25), top: px(44) }}
+            style={{ position: 'absolute', left: px(25), top: px(58) }}
             label="Tapi saluda al usuario"
           />
         </View>
