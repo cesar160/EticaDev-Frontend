@@ -7,16 +7,12 @@ import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
 import UserAvatar from '../../components/common/UserAvatar';
 
-type Variant = 'quiz-review' | 'lesson-passed' | 'level-passed' | 'failed' | 'sopa-passed' | 'sopa-retry' | 'ahorcado-passed' | 'ahorcado-retry';
+type Variant = 'lesson-passed' | 'level-passed' | 'failed';
 
 const DATA: Record<Variant, {
   chip: string; title: string; body: string; chips: string[];
   check?: string; bubble: string; mood: 'saludando' | 'animo'; buttonLabel: string; backLabel?: string;
 }> = {
-  'quiz-review': {
-    chip: 'Repaso', title: 'Fin del quiz de muestra', body: 'Has recorrido el ejemplo de una pregunta de repaso.',
-    chips: ['Quiz', 'Demo'], bubble: '¡Sigue practicando!', mood: 'saludando', buttonLabel: 'Jugar otra vez', backLabel: 'Volver a Juegos',
-  },
   'lesson-passed': {
     chip: 'Quiz', title: '¡Actividad completada!',
     body: 'Has completado el quiz con éxito. Ahora puedes continuar con la siguiente lección.',
@@ -30,34 +26,10 @@ const DATA: Record<Variant, {
     bubble: '¡Gran trabajo! Sigue así.', mood: 'saludando', buttonLabel: 'Ver mis niveles',
   },
   failed: {
-    chip: 'Lección 1', title: '¡Casi lo logras!',
-    body: 'Encontraste 3 de 5 palabras clave. Necesitas 4 de 5 para aprobar esta actividad y poder continuar',
-    chips: ['3 aciertos', 'Sopa de letras', '-1 Energía'],
-    bubble: 'Te faltan 2 palabras', mood: 'animo', buttonLabel: 'Volver a intentar',
-  },
-  'sopa-passed': {
-    chip: 'Repaso', title: '¡Repaso completado!',
-    body: 'Encontraste las 6 palabras. Primera victoria: +20 XP de repaso.',
-    chips: ['Sopa de letras', '+20 XP', '0 gastadas'], check: '¡Buen repaso! Sigue así',
-    bubble: '¡Excelente! Sigue repasando.', mood: 'saludando', buttonLabel: 'Jugar otra vez', backLabel: 'Volver a Juegos',
-  },
-  'sopa-retry': {
-    chip: 'Repaso', title: '¡Buen intento!',
-    body: 'Encontraste 2 de 6 palabras. Puedes jugar otra vez sin gastar energía.',
-    chips: ['2 palabras', 'Sopa de letras', '0 pts'],
-    bubble: '¡Vamos otra vez!', mood: 'animo', buttonLabel: 'Volver a intentar', backLabel: 'Volver a Juegos',
-  },
-  'ahorcado-passed': {
-    chip: 'Repaso', title: '¡Repaso completado!',
-    body: 'Adivinaste 4 de 5 palabras. Primera victoria: +20 puntos de repaso.',
-    chips: ['Ahorcado', '+20 XP', '0 gastadas'], check: '¡Buen repaso! Sigue así',
-    bubble: '¡Excelente! Sigue repasando.', mood: 'saludando', buttonLabel: 'Jugar otra vez', backLabel: 'Volver a Juegos',
-  },
-  'ahorcado-retry': {
-    chip: 'Repaso', title: '¡Buen intento!',
-    body: 'Adivinaste 2 de 5 palabras. Necesitas 3 para aprobar. Puedes jugar sin gastar energía.',
-    chips: ['2 palabras', 'Ahorcado', '0 pts'],
-    bubble: '¡Vamos otra vez!', mood: 'animo', buttonLabel: 'Volver a intentar', backLabel: 'Volver a Juegos',
+    chip: 'Evaluación', title: '¡Casi lo logras!',
+    body: 'No alcanzaste el mínimo para aprobar. Puedes intentarlo de nuevo.',
+    chips: ['Evaluación'],
+    bubble: '¡Vamos otra vez!', mood: 'animo', buttonLabel: 'Volver a intentar',
   },
 };
 
@@ -66,12 +38,26 @@ export default function AssessmentResultScreen({ route, navigation }: RootScreen
   const variant = route.params?.variant ?? 'lesson-passed';
   const data = DATA[variant];
   const result = route.params?.result;
+  const scopeKind = result?.scope?.kind;
+  const chip = result
+    ? (scopeKind === 'LESSON' ? 'Lección' : scopeKind === 'LEVEL_CHALLENGE' ? 'Nivel' : 'Repaso')
+    : data.chip;
+  const title = result
+    ? (result.passed ? (scopeKind === 'LESSON' ? '¡Actividad completada!' : '¡Desafío superado!') : '¡Casi lo logras!')
+    : data.title;
+  const check = result
+    ? (result.passed ? (scopeKind === 'LESSON' ? 'Siguiente lección desbloqueada' : 'Nivel completado') : undefined)
+    : data.check;
+  const bubble = result
+    ? (result.passed ? '¡Muy bien! Sigamos aprendiendo.' : '¡Vamos otra vez!')
+    : data.bubble;
   const body = result
     ? `Obtuviste ${result.correctCount} de ${result.totalItems} respuestas correctas. Mínimo requerido: ${result.minimumRequired}.`
     : data.body;
   const chips = result
     ? [`${result.correctCount}/${result.totalItems}`, `+${result.xpAwarded} XP`, `${result.energySpent} energía`]
     : data.chips;
+  const buttonLabel = result?.passed && scopeKind === 'LESSON' ? 'Ver mis lecciones' : data.buttonLabel;
 
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -86,12 +72,15 @@ export default function AssessmentResultScreen({ route, navigation }: RootScreen
   const bubbleTop = tapiTop + 20;
 
   function onAction() {
-    if (variant === 'quiz-review') navigation.replace('Quiz', { variant: 'review' });
-    else if (variant === 'lesson-passed') navigation.navigate('Levels');
-    else if (variant === 'level-passed') navigation.navigate('Levels');
-    else if (variant === 'failed') navigation.navigate('Levels');
-    else if (variant === 'sopa-passed' || variant === 'sopa-retry') navigation.navigate('WordSearchGame');
-    else navigation.navigate('HangmanGame');
+    if (result && !result.passed && result.scope?.kind === 'LESSON') {
+      navigation.navigate('LessonIntro', { lessonId: result.scope.resourceId });
+      return;
+    }
+    if (result && !result.passed && result.scope?.kind === 'LEVEL_CHALLENGE') {
+      navigation.navigate('ChallengeIntro', { levelId: result.scope.resourceId });
+      return;
+    }
+    navigation.navigate('Levels');
   }
 
   return (
@@ -107,9 +96,9 @@ export default function AssessmentResultScreen({ route, navigation }: RootScreen
         <View style={[styles.card, { left: px(14), top: px(58), width: px(362), height: px(cardHeight), borderRadius: px(20) }]}>
           <View style={[styles.wave, { width: px(150), height: px(150), right: px(-40), bottom: px(-40), borderRadius: px(75) }]} />
           <View style={[styles.chipLabel, { left: px(18), top: px(16), paddingHorizontal: px(10), paddingVertical: px(5), borderRadius: px(8) }]}>
-            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(12) }}>{data.chip}</Text>
+            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(12) }}>{chip}</Text>
           </View>
-          <Text style={[styles.title, { left: px(18), top: px(44), width: px(320), fontSize: px(26), lineHeight: px(32) }]}>{data.title}</Text>
+          <Text style={[styles.title, { left: px(18), top: px(44), width: px(320), fontSize: px(26), lineHeight: px(32) }]}>{title}</Text>
           <Text style={[styles.body, { left: px(18), top: px(140), width: px(320), fontSize: px(14), lineHeight: px(20) }]}>{body}</Text>
 
           <View style={[styles.metaRow, { left: px(18), top: px(220), gap: px(6) }]}>
@@ -120,24 +109,24 @@ export default function AssessmentResultScreen({ route, navigation }: RootScreen
             ))}
           </View>
 
-          {data.check && (
+          {check && (
             <View style={{ position: 'absolute', left: 0, right: 0, top: px(268), alignItems: 'center' }}>
               <SuccessMark size={px(44)} />
-              <Text style={[styles.checkText, { fontSize: px(13), marginTop: px(8), textAlign: 'center' }]}>{data.check}</Text>
+              <Text style={[styles.checkText, { fontSize: px(13), marginTop: px(8), textAlign: 'center' }]}>{check}</Text>
             </View>
           )}
 
           <View style={[styles.bubble, { left: px(238), top: px(bubbleTop), width: px(116), height: px(64), borderRadius: px(14) }]}>
-            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(10), textAlign: 'center' }}>{data.bubble}</Text>
+            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(10), textAlign: 'center' }}>{bubble}</Text>
             <View style={[styles.tail, { left: px(16), bottom: px(-7) }]} />
           </View>
 
           <TapiMascot mood={data.mood} size={px(tapiSize)} style={{ position: 'absolute', left: px(18), top: px(tapiTop) }} label="Tapi muestra el resultado" />
         </View>
 
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={data.buttonLabel} onPress={onAction} style={[styles.start, { left: px(20), top: px(startTop), width: px(350), height: px(52), borderRadius: px(26) }]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={buttonLabel} onPress={onAction} style={[styles.start, { left: px(20), top: px(startTop), width: px(350), height: px(52), borderRadius: px(26) }]}>
           <Svg width={px(12)} height={px(12)} viewBox="0 0 14 14" fill="none"><Path d="M4 2.5 11 7l-7 4.5v-9Z" fill={colors.surface} /></Svg>
-          <Text style={[styles.startText, { fontSize: px(16) }]}>{data.buttonLabel}</Text>
+          <Text style={[styles.startText, { fontSize: px(16) }]}>{buttonLabel}</Text>
         </TouchableOpacity>
         <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={[styles.backTextWrap, { top: px(backTop), left: px(20), right: px(20) }]}>
           <Text style={[styles.backText, { fontSize: px(14) }]}>{data.backLabel ?? 'Volver'}</Text>

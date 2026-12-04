@@ -2,30 +2,27 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { readHome, readLevel, readLevels, type HomeSummary, type LessonSummary } from '../../api/content';
-import { ApiError, clearSession, errorMessage } from '../../api/httpClient';
+import { errorMessage } from '../../api/httpClient';
 import BrandLogo from '../../components/common/BrandLogo';
+import TabDataState from '../../components/common/TabDataState';
 import TabScreenLayout from '../../components/layout/TabScreenLayout';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import UserAvatar from '../../components/common/UserAvatar';
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
 
-const DEMO_LESSONS: LessonSummary[] = [1, 2, 3, 4].map(n => ({
-  id: '', levelId: '', position: n,
-  title: ['¿Qué es la ética en el desarrollo de software?', 'Privacidad y datos', 'Propiedad intelectual', 'Impacto social del software'][n - 1],
-  status: n === 1 ? 'AVAILABLE' : 'LOCKED', estimatedMinutes: 5, activityType: 'QUIZ', firstPassXp: 100,
-}));
-
 /** Frame `Menu.png` con datos reales de /home, /levels y /levels/{id}. */
 export default function AccountHomeScreen({ navigation }: RootScreenProps<'AccountHome'>) {
   const [home, setHome] = useState<HomeSummary>();
-  const [lessons, setLessons] = useState<LessonSummary[]>(DEMO_LESSONS);
+  const [lessons, setLessons] = useState<LessonSummary[]>([]);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
     setError('');
+    setHome(undefined);
+    setLessons([]);
     (async () => {
       const [summary, catalog] = await Promise.all([readHome(), readLevels()]);
       const levelId = summary.currentLevel?.id
@@ -34,13 +31,10 @@ export default function AccountHomeScreen({ navigation }: RootScreenProps<'Accou
       const detail = levelId ? await readLevel(levelId) : undefined;
       if (!active) return;
       setHome(summary);
-      if (detail?.lessons.length) setLessons(detail.lessons);
+      setLessons(detail?.lessons ?? []);
     })().catch(cause => {
       if (!active) return;
-      if (cause instanceof ApiError && cause.status === 401) {
-        void clearSession();
-        navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
-      } else setError(errorMessage(cause));
+      setError(errorMessage(cause));
     });
     return () => { active = false; };
   }, [attempt, navigation]);
@@ -49,14 +43,14 @@ export default function AccountHomeScreen({ navigation }: RootScreenProps<'Accou
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
 
-  const firstName = (home?.user.name ?? 'César').split(' ')[0];
+  const firstName = (home?.user.name ?? '').split(' ')[0];
   const level = home?.currentLevel;
-  const xp = home?.xp.totalXp ?? 120;
-  const badgeCount = home?.xp.earnedBadgeCount ?? 3;
-  const progress = level?.completionPercent ?? home?.levelProgressPercent ?? 25;
-  const completed = level?.completedLessons ?? 1;
-  const total = level?.totalLessons ?? 4;
-  const energyCurrent = home?.energy.current ?? 3;
+  const xp = home?.xp.totalXp ?? 0;
+  const badgeCount = home?.xp.earnedBadgeCount ?? 0;
+  const progress = level?.completionPercent ?? home?.levelProgressPercent ?? 0;
+  const completed = level?.completedLessons ?? 0;
+  const total = level?.totalLessons ?? 0;
+  const energyCurrent = home?.energy.current ?? 0;
   const energyMax = home?.energy.maximum ?? 4;
   const recharge = home?.energy.nextRechargeAt
     ? (() => {
@@ -64,6 +58,11 @@ export default function AccountHomeScreen({ navigation }: RootScreenProps<'Accou
         return minutes >= 60 ? `+1 en ${Math.floor(minutes / 60)} h ${minutes % 60} min` : `+1 en ${minutes} min`;
       })()
     : 'Sin recarga pendiente';
+
+  if (!home) {
+    return <TabDataState active="Inicio" title="Tu inicio" error={error}
+      onRetry={() => setAttempt(n => n + 1)} />;
+  }
 
   return (
     <TabScreenLayout active="Inicio">
@@ -110,7 +109,7 @@ export default function AccountHomeScreen({ navigation }: RootScreenProps<'Accou
               <Text style={[styles.ringText, { fontSize: px(13) }]}>{progress}%</Text>
             </View>
             <Text style={[styles.statCaption, { fontSize: px(12), marginLeft: px(10), width: px(66) }]}>
-              Avances del nivel {level?.order ?? 1}
+              Avances del nivel {level?.order ?? '—'}
             </Text>
           </View>
         </View>
@@ -120,8 +119,8 @@ export default function AccountHomeScreen({ navigation }: RootScreenProps<'Accou
             <BadgeIcon size={px(20)} />
           </View>
           <View style={{ position: 'absolute', left: px(58), top: px(10) }}>
-            <Text style={[styles.levelTitle, { fontSize: px(17) }]}>Nivel {level?.order ?? 1}</Text>
-            <Text style={[styles.statCaption, { fontSize: px(13) }]}>{level?.title ?? 'Fundamentos Éticos'}</Text>
+              <Text style={[styles.levelTitle, { fontSize: px(17) }]}>{level ? `Nivel ${level.order}` : 'Sin nivel asignado'}</Text>
+              <Text style={[styles.statCaption, { fontSize: px(13) }]}>{level?.title ?? 'Consulta tus lecciones'}</Text>
           </View>
           <Text style={[styles.statCaption, { position: 'absolute', right: px(16), top: px(13), fontSize: px(12) }]}>
             {completed}/{total} lecciones
@@ -175,7 +174,7 @@ export default function AccountHomeScreen({ navigation }: RootScreenProps<'Accou
               <TouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel="Comenzar lección"
-                onPress={() => navigation.navigate('LessonIntro', { lessonId: lesson.id || undefined, levelTitle: `Nivel ${level?.order ?? 1} · ${level?.title ?? ''}`, totalLessons: total })}
+                onPress={() => navigation.navigate('LessonIntro', { lessonId: lesson.id, levelTitle: level ? `Nivel ${level.order} · ${level.title}` : undefined, totalLessons: total })}
                 style={[styles.play, { right: px(14), top: px(15), width: px(86), height: px(36), borderRadius: px(18) }]}
               >
                 <Play size={px(13)} />
@@ -185,11 +184,6 @@ export default function AccountHomeScreen({ navigation }: RootScreenProps<'Accou
           </View>
         ))}
 
-        {!home && !!error && (
-          <TouchableOpacity accessibilityRole="button" onPress={() => setAttempt(n => n + 1)} style={{ position: 'absolute', top: px(866), left: px(14), right: px(14) }}>
-            <Text style={{ textAlign: 'center', color: '#C0392B', fontFamily: fontFamily.regular, fontSize: px(11) }}>{error} · toca para reintentar</Text>
-          </TouchableOpacity>
-        )}
       </View>
     </TabScreenLayout>
   );

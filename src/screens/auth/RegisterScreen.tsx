@@ -193,9 +193,6 @@ export default function RegisterScreen() {
             <Text style={{ fontSize: px(11), color: colors.inkMuted, fontFamily: fontFamily.regular }}>
               Sin los documentos no se puede crear la cuenta.
             </Text>
-            <TouchableOpacity accessibilityRole="link" onPress={() => navigation.navigate('Home')}>
-              <Text style={{ fontSize: px(11), color: colors.linkGreen, fontFamily: fontFamily.semibold }}>Explorar demo</Text>
-            </TouchableOpacity>
           </View>
         )}
 

@@ -6,17 +6,12 @@ import { readHome, readProgress, type HomeSummary, type ProgressOverview } from 
 import { readBadges } from '../../api/gamification';
 import { apiConfigured, errorMessage } from '../../api/httpClient';
 import BrandLogo from '../../components/common/BrandLogo';
+import TabDataState from '../../components/common/TabDataState';
 import TabScreenLayout from '../../components/layout/TabScreenLayout';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
 import UserAvatar from '../../components/common/UserAvatar';
-
-const DEMO_BADGES = [
-  { name: 'Primer paso', desc: 'Completa tu primera lección.' },
-  { name: 'Raíces éticas', desc: 'Aprueba el desafío del nivel 1.' },
-  { name: 'Respuesta impecable', desc: 'Logra 5/5 en el primer intento de una actividad.' },
-];
 
 /** Perfil del frame `Perfil.png` (390x950), alimentado por /users/me, /home, /progress y /badges. */
 export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>) {
@@ -24,8 +19,8 @@ export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>
   const [home, setHome] = useState<HomeSummary>();
   const [progress, setProgress] = useState<ProgressOverview>();
   const [earnedBadges, setEarnedBadges] = useState<Array<{ name: string; desc: string }>>();
-  const [demo, setDemo] = useState(!apiConfigured);
   const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const [signingOut, setSigningOut] = useState(false);
 
   async function signOut() {
@@ -39,8 +34,16 @@ export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>
   }
 
   useEffect(() => {
-    if (!apiConfigured) return;
+    if (!apiConfigured) {
+      setError('No hay conexión con la API.');
+      return;
+    }
     let active = true;
+    setError('');
+    setProfile(undefined);
+    setHome(undefined);
+    setProgress(undefined);
+    setEarnedBadges(undefined);
     Promise.all([getProfile(), readHome(), readProgress(), readBadges()])
       .then(([user, summary, overview, badges]) => {
         if (!active) return;
@@ -48,11 +51,10 @@ export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>
         setHome(summary);
         setProgress(overview);
         setEarnedBadges(badges.items.filter(b => b.earned).slice(0, 3).map(b => ({ name: b.name, desc: b.description })));
-        setDemo(false);
       })
-      .catch(cause => { if (active) { setDemo(true); setError(errorMessage(cause)); } });
+      .catch(cause => { if (active) setError(errorMessage(cause)); });
     return () => { active = false; };
-  }, []);
+  }, [attempt]);
 
   const energy = home?.energy;
   const minutesToRecharge = energy?.nextRechargeAt
@@ -63,10 +65,15 @@ export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>
     : minutesToRecharge >= 60
       ? `+1 en ${Math.floor(minutesToRecharge / 60)} h ${minutesToRecharge % 60} min`
       : `+1 en ${minutesToRecharge} min`;
-  const badgeLabels = earnedBadges ?? DEMO_BADGES;
+  const badgeLabels = earnedBadges ?? [];
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
+
+  if (!profile || !home || !progress || !earnedBadges) {
+    return <TabDataState active="Perfil" title="Mi perfil" error={error}
+      onRetry={() => setAttempt(n => n + 1)} />;
+  }
 
   return (
     <TabScreenLayout active="Perfil">
@@ -78,18 +85,13 @@ export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>
         <UserAvatar style={{ position: 'absolute', right: px(18), top: px(14), width: px(38), height: px(40), borderRadius: px(19) }} />
 
         <Text style={[styles.title, { left: px(20), top: px(64), fontSize: px(22) }]}>Hola!</Text>
-        {demo && (
-          <Text style={[styles.caption, { position: 'absolute', left: px(20), right: px(20), top: px(40), fontSize: px(11), color: colors.greenDeep }]}>
-            {apiConfigured ? `Datos de muestra${error ? ` · ${error}` : ''}` : 'Datos de muestra · sin API configurada'}
-          </Text>
-        )}
 
         <View style={[styles.card, { left: px(14), top: px(106), width: px(362), height: px(120), borderRadius: px(20) }]}>
           <UserAvatar fontSize={22} style={{ position: 'absolute', left: px(16), top: px(28), width: px(64), height: px(64), borderRadius: px(32) }} />
           <View style={{ marginLeft: px(94), marginTop: px(30) }}>
             <Text style={[styles.sectionTitle, { fontSize: px(17) }]}>Mi perfil</Text>
-            <Text style={[styles.caption, { fontSize: px(14), marginTop: px(5) }]}>{profile?.name ?? 'Cesar Yair Toledo Villarreal'}</Text>
-            <Text style={[styles.caption, { fontSize: px(13) }]}>{profile?.email ?? 'ctoledovillarreal@gmail.com'}</Text>
+            <Text style={[styles.caption, { fontSize: px(14), marginTop: px(5) }]}>{profile?.name ?? '—'}</Text>
+            <Text style={[styles.caption, { fontSize: px(13) }]}>{profile?.email ?? '—'}</Text>
           </View>
         </View>
 
@@ -98,17 +100,17 @@ export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginLeft: px(16), marginTop: px(16) }}>
             <View style={[styles.iconCircle, { width: px(36), height: px(36), borderRadius: px(18) }]}><Star size={px(20)} /></View>
             <View style={{ marginLeft: px(8) }}>
-              <Text style={[styles.big, { fontSize: px(20) }]}>{home?.xp.totalXp ?? 600}</Text>
+              <Text style={[styles.big, { fontSize: px(20) }]}>{home.xp.totalXp}</Text>
               <Text style={[styles.caption, { fontSize: px(11) }]}>Puntos</Text>
             </View>
             <View style={[styles.iconCircle, { width: px(36), height: px(36), borderRadius: px(18), marginLeft: px(14) }]}><BadgeIcon size={px(20)} /></View>
             <View style={{ marginLeft: px(8) }}>
-              <Text style={[styles.big, { fontSize: px(20) }]}>{home?.xp.earnedBadgeCount ?? 3}</Text>
+              <Text style={[styles.big, { fontSize: px(20) }]}>{home.xp.earnedBadgeCount}</Text>
               <Text style={[styles.caption, { fontSize: px(11) }]}>Insignias</Text>
             </View>
             <View style={[styles.ring, { width: px(46), height: px(46), borderRadius: px(23), borderWidth: px(4), marginLeft: px(14) }]}>
               <Text style={{ fontFamily: fontFamily.bold, fontSize: px(12), color: colors.ink }}>
-                {progress?.completedLessons ?? 4}/{progress?.totalLessons ?? 16}
+                {progress.completedLessons}/{progress.totalLessons}
               </Text>
             </View>
             <View style={{ marginLeft: px(8) }}>
@@ -130,14 +132,14 @@ export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>
             <Path d="M13 2 5 14h6l-1 8 8-12h-6l1-8Z" fill={colors.green} />
           </Svg>
           <View style={{ position: 'absolute', left: px(64), top: px(48), flexDirection: 'row', gap: px(8) }}>
-            {Array.from({ length: energy?.maximum ?? 4 }).map((_, i) => (
-              <View key={i} style={{ width: px(20), height: px(12), borderRadius: px(6), backgroundColor: i < (energy?.current ?? 3) ? colors.green : colors.border, transform: [{ rotate: '-70deg' }] }} />
+            {Array.from({ length: energy?.maximum ?? 0 }).map((_, i) => (
+              <View key={i} style={{ width: px(20), height: px(12), borderRadius: px(6), backgroundColor: i < (energy?.current ?? 0) ? colors.green : colors.border, transform: [{ rotate: '-70deg' }] }} />
             ))}
           </View>
           <Text style={[styles.caption, { position: 'absolute', left: px(64), top: px(72), fontSize: px(10) }]}>{rechargeLabel}</Text>
           <TapiMascot mood="saludando" size={px(80)} style={{ position: 'absolute', left: px(214), top: px(18) }} label="Tapi en el perfil" />
           <View style={[styles.bubble, { left: px(292), top: px(28), width: px(62), height: px(42), borderRadius: px(12) }]}>
-            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(11), textAlign: 'center' }}>{`Te quedan\n${energy?.current ?? 3} energías`}</Text>
+            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(11), textAlign: 'center' }}>{`Te quedan\n${energy?.current ?? 0} energías`}</Text>
           </View>
         </View>
 
@@ -154,6 +156,7 @@ export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>
               <Text style={[styles.caption, { fontSize: px(11), marginTop: px(6), textAlign: 'center' }]}>{badge.name}</Text>
             </View>
           ))}
+          {badgeLabels.length === 0 && <Text style={[styles.caption, { fontSize: px(13), textAlign: 'center' }]}>Aún no tienes insignias.</Text>}
         </View>
 
         <Text style={[styles.sectionTitle, { position: 'absolute', left: px(20), top: px(638), fontSize: px(17) }]}>Mi cuenta</Text>

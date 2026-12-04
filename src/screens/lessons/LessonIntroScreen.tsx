@@ -4,6 +4,7 @@ import Svg, { Path } from 'react-native-svg';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import BrandLogo from '../../components/common/BrandLogo';
+import LessonLoadState from '../../components/common/LessonLoadState';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { apiConfigured, errorMessage } from '../../api/httpClient';
 import { readLesson, readRules, type LearningRules, type LessonDetail } from '../../api/content';
@@ -18,8 +19,15 @@ export default function LessonIntroScreen({ route }: RootScreenProps<'LessonIntr
   const [lesson, setLesson] = useState<LessonDetail>();
   const [rules, setRules] = useState<LearningRules>();
   const [error, setError] = useState('');
+  const [retry, setRetry] = useState(0);
+  const [titleHeight, setTitleHeight] = useState(0);
+  const [bodyHeight, setBodyHeight] = useState(0);
+  const [chipsHeight, setChipsHeight] = useState(0);
 
   useEffect(() => {
+    setLesson(undefined);
+    setRules(undefined);
+    setError('');
     if (!apiConfigured || !lessonId) return;
     let active = true;
     Promise.all([readLesson(lessonId), readRules()])
@@ -30,23 +38,33 @@ export default function LessonIntroScreen({ route }: RootScreenProps<'LessonIntr
       })
       .catch(cause => { if (active) setError(errorMessage(cause)); });
     return () => { active = false; };
-  }, [lessonId]);
+  }, [lessonId, retry]);
 
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
-  const canvasHeight = Math.max(650, height - insets.top - insets.bottom - 16);
-  const cardHeight = canvasHeight - 58 - 180;
+  const baseCanvasHeight = Math.max(650, height - insets.top - insets.bottom - 16);
+  const baseCardHeight = baseCanvasHeight - 58 - 180;
+  const tapiSize = Math.min(260, baseCardHeight * 0.48);
+  const bodyTop = Math.max(162, 72 + titleHeight / scale + 18);
+  const chipsTop = Math.max(258, bodyTop + bodyHeight / scale + 18);
+  const cardHeight = Math.max(baseCardHeight, chipsTop + chipsHeight / scale + tapiSize + 44);
+  const canvasHeight = Math.max(baseCanvasHeight, 58 + cardHeight + 180);
   const startTop = 58 + cardHeight + 28;
   const backTop = startTop + 62;
-  const tapiSize = Math.min(260, cardHeight * 0.48);
   const tapiTop = cardHeight - tapiSize + 10;
   const bubbleTop = tapiTop + 20;
   const position = lesson?.position ?? 1;
   const minutes = lesson?.estimatedMinutes ?? 5;
   const xp = rules?.rewards.lessonFirstPassXp ?? 100;
   const failureCost = rules?.energy.failureCost ?? 1;
+
+  if (!lesson) {
+    return <LessonLoadState title="Lección" message={error || (!apiConfigured ? 'No hay conexión con la API.' : !lessonId ? 'Selecciona una lección desde el menú.' : undefined)}
+      onRetry={apiConfigured && lessonId && error ? () => setRetry(n => n + 1) : undefined}
+      onBack={() => navigation.navigate('Levels')} />;
+  }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -70,17 +88,26 @@ export default function LessonIntroScreen({ route }: RootScreenProps<'LessonIntr
             </Text>
           </View>
 
-          <Text style={[styles.title, { left: px(18), top: px(72), width: px(320), fontSize: px(25), lineHeight: px(31) }]}>
+          <Text
+            onLayout={event => setTitleHeight(event.nativeEvent.layout.height)}
+            style={[styles.title, { left: px(18), top: px(72), width: px(320), fontSize: px(25), lineHeight: px(31) }]}
+          >
             {lesson?.title ?? 'Que es la etica en el desarrollo de software?'}
           </Text>
-          <Text style={[styles.body, { left: px(18), top: px(162), width: px(320), fontSize: px(14), lineHeight: px(20) }]}>
+          <Text
+            onLayout={event => setBodyHeight(event.nativeEvent.layout.height)}
+            style={[styles.body, { left: px(18), top: px(bodyTop), width: px(320), fontSize: px(14), lineHeight: px(20) }]}
+          >
             {lesson?.sections[0]?.body
               ?? 'En esta lección aprenderás que significa actuar éticamente al desarrollar software y por que tus decisiones pueden impactar a otras personas'}
           </Text>
 
-          <View style={[styles.metaRow, { left: px(18), top: px(258), gap: px(6) }]}>
+          <View
+            onLayout={event => setChipsHeight(event.nativeEvent.layout.height)}
+            style={[styles.metaRow, { left: px(18), top: px(chipsTop), width: px(320), gap: px(6) }]}
+          >
             <MetaChip icon="clock" label={`${minutes} min`} />
-            <MetaChip icon="doc" label="Quiz" />
+            <MetaChip icon="doc" label={lesson.activityType === 'WORD_SEARCH' ? 'Sopa de letras' : lesson.activityType === 'HANGMAN' ? 'Ahorcado' : 'Quiz'} />
             <MetaChip icon="star" label={`+${xp} pts`} />
             <MetaChip icon="energy" label={`${failureCost} energía`} />
           </View>
@@ -99,13 +126,6 @@ export default function LessonIntroScreen({ route }: RootScreenProps<'LessonIntr
             label="Tapi saluda al iniciar la lección"
           />
         </View>
-
-        {!!error && <Text accessibilityRole="alert" style={[styles.error, { top: px(startTop - 20), left: px(20), right: px(20) }]}>{error}</Text>}
-        {!lesson && (
-          <Text accessibilityRole="status" style={[styles.status, { top: px(startTop - 20), left: px(20), right: px(20) }]}>
-            {error || (apiConfigured && lessonId ? 'Cargando lección del servidor…' : 'Contenido de muestra')}
-          </Text>
-        )}
 
         <TouchableOpacity
           accessibilityRole="button"
@@ -152,13 +172,11 @@ const styles = StyleSheet.create({
   chipLabel: { position: 'absolute', backgroundColor: colors.mintWash },
   title: { position: 'absolute', color: colors.ink, fontFamily: fontFamily.extrabold, letterSpacing: -0.6 },
   body: { position: 'absolute', color: colors.inkMuted, fontFamily: fontFamily.regular },
-  metaRow: { position: 'absolute', flexDirection: 'row', alignItems: 'center' },
+  metaRow: { position: 'absolute', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   bubble: { position: 'absolute', backgroundColor: '#EBF8F2', alignItems: 'center', justifyContent: 'center' },
   tail: { position: 'absolute', width: 0, height: 0, borderLeftWidth: 7, borderRightWidth: 7, borderTopWidth: 7, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: '#EBF8F2' },
   start: { position: 'absolute', backgroundColor: colors.navy, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
   startText: { color: colors.surface, fontFamily: fontFamily.semibold },
   backTextWrap: { position: 'absolute', alignItems: 'center' },
   backText: { color: colors.ink, fontFamily: fontFamily.semibold },
-  error: { position: 'absolute', color: '#C0392B', fontFamily: fontFamily.regular, textAlign: 'center', fontSize: 11 },
-  status: { position: 'absolute', color: colors.greenDeep, fontFamily: fontFamily.semibold, textAlign: 'center', fontSize: 11 },
 });

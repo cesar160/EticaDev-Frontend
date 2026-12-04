@@ -8,19 +8,15 @@ export type RootStackParamList = {
   Welcome: undefined;
   Login: undefined;
   Register: undefined;
-  Home: undefined;
   Levels: undefined;
   LessonIntro?: { lessonId?: string; levelTitle?: string; totalLessons?: number };
   LessonContent: { step?: 1 | 2 | 3; lessonId?: string; levelTitle?: string; totalLessons?: number };
-  AssessmentIntro: undefined;
-  Quiz: { variant?: 'assessment' | 'review' };
+  AssessmentIntro: { lessonId?: string; levelTitle?: string; totalLessons?: number };
   QuizReviewSelection: { kind?: 'quiz' | 'sopa' | 'ahorcado' };
-  WordSearchGame: undefined;
-  HangmanGame: undefined;
   WordSearchSelection: { kind?: 'sopa' };
   HangmanSelection: { kind?: 'ahorcado' };
   AssessmentResult: {
-    variant?: 'quiz-review' | 'lesson-passed' | 'level-passed' | 'failed' | 'sopa-passed' | 'sopa-retry' | 'ahorcado-passed' | 'ahorcado-retry';
+    variant?: 'lesson-passed' | 'level-passed' | 'failed';
     result?: import('../api/assessments').AssessmentResult;
   };
   Games: undefined;
@@ -36,8 +32,6 @@ export type RootStackParamList = {
   Legal: { type: 'TERMS' | 'PRIVACY_NOTICE'; documents?: import('../api/account').LegalDocument[] };
   Consents: undefined;
   Arco: undefined;
-  DevMenu: undefined;
-  AppState: { variant?: 'error' | 'preparing' | 'no-energy' | 'no-lessons' };
 };
 
 /** Destinos de las tabs principales según el mapa de navegación del kit. */

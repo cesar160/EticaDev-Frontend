@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert, Image, StyleSheet, Text, TextInput, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { changePassword } from '../../api/account';
-import { apiConfigured, errorMessage } from '../../api/httpClient';
+import { apiConfigured, clearSession, errorMessage } from '../../api/httpClient';
 import BrandLogo from '../../components/common/BrandLogo';
 import TabScreenLayout from '../../components/layout/TabScreenLayout';
 import { colors, fontFamily, frame } from '../../theme';
@@ -45,7 +45,9 @@ export default function ChangePasswordScreen({ navigation }: RootScreenProps<'Ch
       setCurrent('');
       setNext('');
       setConfirm('');
-      Alert.alert('Contraseña actualizada', 'Usa tu nueva contraseña en el próximo inicio de sesión.');
+      await clearSession();
+      navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
+      Alert.alert('Contraseña actualizada', 'Inicia sesión con tu nueva contraseña.');
     } catch (cause) {
       setMessage(errorMessage(cause));
     } finally {

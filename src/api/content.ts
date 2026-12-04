@@ -97,7 +97,7 @@ export type ChallengeSummary = {
   totalQuestions: number;
   minCorrect: number;
   firstPassXp: number;
-  rewardBadgeId: string;
+  rewardBadgeId: string | null;
 };
 
 export type LevelDetail = {

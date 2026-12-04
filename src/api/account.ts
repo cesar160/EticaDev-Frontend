@@ -1,7 +1,7 @@
 import { apiFetch, clearSession, saveSession } from './httpClient';
 
 /** Nombre en memoria para pintar el avatar con iniciales en todas las vistas. */
-let displayName = 'Cesar Toledo';
+let displayName = 'Persona';
 export const getDisplayName = () => displayName;
 export function setDisplayName(name: string): void {
   displayName = name;

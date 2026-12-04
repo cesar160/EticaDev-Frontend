@@ -54,6 +54,18 @@ async function storeRefreshToken(token: string | null): Promise<void> {
   }
 }
 
+const sessionLostListeners = new Set<() => void>();
+
+/** Avisa a la navegación cuando una sesión queda invalidada por 401. */
+export function onSessionLost(listener: () => void): () => void {
+  sessionLostListeners.add(listener);
+  return () => { sessionLostListeners.delete(listener); };
+}
+
+function notifySessionLost(): void {
+  sessionLostListeners.forEach(listener => listener());
+}
+
 /** Guarda la sesión devuelta por /auth/login o /auth/refresh. */
 export async function saveSession(session: { accessToken: string; refreshToken?: string }): Promise<void> {
   setAccessToken(session.accessToken);
@@ -213,6 +225,7 @@ async function refreshAccess(): Promise<boolean> {
       const refresh = payload?.refreshToken;
       if (!response.ok || !access || !refresh) {
         await clearSession();
+        notifySessionLost();
         return false;
       }
       await saveSession({ accessToken: access, refreshToken: refresh });
@@ -224,6 +237,14 @@ async function refreshAccess(): Promise<boolean> {
     }
   })();
   return refreshInFlight;
+}
+
+/** Renueva la sesión guardada al abrir la app; access token vive solo en memoria. */
+export async function restoreSession(): Promise<boolean> {
+  if (accessToken) return true;
+  const stored = refreshToken ?? await readStoredRefreshToken();
+  if (!stored) return false;
+  return refreshAccess();
 }
 
 const PUBLIC_AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/refresh'];
@@ -247,7 +268,11 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     const renewable = error instanceof ApiError && error.status === 401
       && !PUBLIC_AUTH_PATHS.includes(path);
     if (!renewable) throw error;
-    if (!refreshToken && !(await readStoredRefreshToken())) throw error;
+    if (!refreshToken && !(await readStoredRefreshToken())) {
+      await clearSession();
+      notifySessionLost();
+      throw error;
+    }
     if (!(await refreshAccess())) throw error;
     return performFetch<T>(path, init);
   }

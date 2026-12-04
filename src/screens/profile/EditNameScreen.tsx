@@ -15,7 +15,7 @@ export default function EditNameScreen({ navigation }: RootScreenProps<'EditName
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
-  const [name, setName] = useState('Cesar');
+  const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 

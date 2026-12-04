@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,6 +18,7 @@ export default function ChallengeIntroScreen({ route, navigation }: RootScreenPr
   const [rules, setRules] = useState<LearningRules>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const startingRef = useRef(false);
 
   useEffect(() => {
     if (!apiConfigured) return;
@@ -29,10 +30,12 @@ export default function ChallengeIntroScreen({ route, navigation }: RootScreenPr
   }, []);
 
   async function start() {
+    if (startingRef.current) return;
     if (!apiConfigured || !levelId) {
       setError('Se necesita un nivel del servidor para iniciar el desafío.');
       return;
     }
+    startingRef.current = true;
     setBusy(true);
     setError('');
     try {
@@ -41,6 +44,7 @@ export default function ChallengeIntroScreen({ route, navigation }: RootScreenPr
     } catch (cause) {
       setError(errorMessage(cause));
     } finally {
+      startingRef.current = false;
       setBusy(false);
     }
   }

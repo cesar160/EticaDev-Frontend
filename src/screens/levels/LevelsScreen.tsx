@@ -3,6 +3,7 @@ import { Image, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } 
 import Svg, { Path } from 'react-native-svg';
 import { useNavigation } from '@react-navigation/native';
 import BrandLogo from '../../components/common/BrandLogo';
+import TabDataState from '../../components/common/TabDataState';
 import TabScreenLayout from '../../components/layout/TabScreenLayout';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { apiConfigured, errorMessage } from '../../api/httpClient';
@@ -14,20 +15,6 @@ import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
 import UserAvatar from '../../components/common/UserAvatar';
 
-const DEMO_LEVEL: LevelSummary = {
-  id: '', order: 1, title: 'Fundamentos Éticos', description: 'Explora las lecciones de este nivel y completa el desafío final',
-  status: 'AVAILABLE', completedLessons: 1, totalLessons: 4, completionPercent: 25,
-};
-const DEMO_LESSONS: LessonSummary[] = [
-  { id: '', levelId: '', position: 1, title: '¿Qué es la ética en el desarrollo de software?', status: 'AVAILABLE', estimatedMinutes: 5, activityType: 'QUIZ', firstPassXp: 100 },
-  { id: '', levelId: '', position: 2, title: 'Privacidad y datos', status: 'LOCKED', estimatedMinutes: 5, activityType: 'QUIZ', firstPassXp: 100 },
-  { id: '', levelId: '', position: 3, title: 'Propiedad intelectual', status: 'LOCKED', estimatedMinutes: 5, activityType: 'QUIZ', firstPassXp: 100 },
-  { id: '', levelId: '', position: 4, title: 'Impacto social del software', status: 'LOCKED', estimatedMinutes: 5, activityType: 'QUIZ', firstPassXp: 100 },
-];
-const DEMO_CHALLENGE: ChallengeSummary = {
-  available: false, completed: false, totalQuestions: 8, minCorrect: 6, firstPassXp: 200, rewardBadgeId: 'BDG_02',
-};
-
 /** Vista de nivel del frame `Nivel.png` (390x844), alimentada por /home, /levels y /levels/{id}. */
 export default function LevelsScreen() {
   const navigation = useNavigation<RootScreenProps<'Levels'>['navigation']>();
@@ -35,20 +22,22 @@ export default function LevelsScreen() {
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
 
-  const [level, setLevel] = useState<LevelSummary>(DEMO_LEVEL);
-  const [lessons, setLessons] = useState<LessonSummary[]>(DEMO_LESSONS);
-  const [challenge, setChallenge] = useState<ChallengeSummary>(DEMO_CHALLENGE);
-  const [demo, setDemo] = useState(!apiConfigured);
+  const [level, setLevel] = useState<LevelSummary>();
+  const [lessons, setLessons] = useState<LessonSummary[]>([]);
+  const [challenge, setChallenge] = useState<ChallengeSummary>();
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!apiConfigured) {
-      setDemo(true);
+      setError('No hay conexión con la API.');
       return;
     }
     let active = true;
     setError('');
+    setLevel(undefined);
+    setChallenge(undefined);
+    setLessons([]);
     (async () => {
       const [home, catalog] = await Promise.all([readHome(), readLevels()]);
       const preferred = home.currentLevel?.id
@@ -60,18 +49,17 @@ export default function LevelsScreen() {
       setLevel(detail.level);
       setLessons(detail.lessons);
       setChallenge(detail.challenge);
-      setDemo(false);
     })().catch(cause => {
       if (!active) return;
-      setDemo(true);
-      setLevel(DEMO_LEVEL);
-      setLessons(DEMO_LESSONS);
-      setChallenge(DEMO_CHALLENGE);
       setError(errorMessage(cause));
     });
     return () => { active = false; };
   }, [attempt]);
 
+  if (!level || !challenge) {
+    return <TabDataState active="Lecciones" title="Tus lecciones" error={error}
+      onRetry={() => setAttempt(n => n + 1)} />;
+  }
   const levelLabel = `Nivel ${level.order} · ${level.title}`;
 
   return (
@@ -140,7 +128,7 @@ export default function LevelsScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={lesson.status === 'COMPLETED' ? 'Repasar lección' : 'Comenzar lección'}
                 onPress={() => navigation.navigate('LessonIntro', {
-                  lessonId: lesson.id || undefined,
+                   lessonId: lesson.id,
                   levelTitle: levelLabel,
                   totalLessons: level.totalLessons,
                 })}
@@ -176,13 +164,6 @@ export default function LevelsScreen() {
           </View>
         </TouchableOpacity>
 
-        {demo && (
-          <TouchableOpacity accessibilityRole="button" onPress={() => setAttempt(n => n + 1)} style={{ position: 'absolute', top: px(748), left: px(14), right: px(14) }}>
-            <Text style={[styles.caption, { fontSize: px(11), textAlign: 'center', color: colors.greenDeep }]}>
-              {apiConfigured ? `Datos de muestra${error ? ` · ${error}` : ''} · toca para reintentar` : 'Datos de muestra · sin API configurada'}
-            </Text>
-          </TouchableOpacity>
-        )}
       </View>
     </TabScreenLayout>
   );

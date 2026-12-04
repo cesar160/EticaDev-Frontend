@@ -3,7 +3,13 @@ import type { EnergyStatus, LessonSummary } from './content';
 
 export type ActivityScope = { kind: string; resourceId: string };
 export type AssessmentQuestion = { id: string; prompt: string; options: Array<{ id: string; text: string }> };
-export type AssessmentActivity = { type?: string; questions?: AssessmentQuestion[] };
+export type AssessmentActivity = {
+  type?: string;
+  questions?: AssessmentQuestion[];
+  cells?: string[][];
+  targetWords?: Array<{ id: string; word: string }>;
+  puzzles?: Array<{ id: string; hint?: string; wordLength: number; maxMistakes: number }>;
+};
 
 export type AssessmentSession = {
   assessmentToken: string;
@@ -17,7 +23,10 @@ export type AssessmentSession = {
   expiresAt: string;
 };
 
-export type AssessmentAnswer = { itemId: string; optionId: string };
+export type AssessmentAnswer =
+  | { type: 'QUIZ'; itemId: string; optionId: string }
+  | { type: 'WORD_SEARCH'; itemId: string; startRow: number; startCol: number; endRow: number; endCol: number }
+  | { type: 'HANGMAN'; itemId: string; guessedLetters: string[] };
 
 export type AssessmentResult = {
   attemptId: string;
@@ -62,10 +71,10 @@ export function prepareLevelChallenge(levelId: string) {
   });
 }
 
-export function submitAssessment(assessmentToken: string, answers: AssessmentAnswer[]) {
+export function submitAssessment(assessmentToken: string, answers: AssessmentAnswer[], key = newIdempotencyKey('submit')) {
   return apiFetch<AssessmentResult>('/evaluations/submit', {
     method: 'POST',
-    headers: idempotencyHeader('submit'),
+    headers: { 'Idempotency-Key': key },
     body: JSON.stringify({ assessmentToken, answers }),
   });
 }
