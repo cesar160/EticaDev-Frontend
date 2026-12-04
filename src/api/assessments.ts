@@ -28,6 +28,14 @@ export type AssessmentAnswer =
   | { type: 'WORD_SEARCH'; itemId: string; startRow: number; startCol: number; endRow: number; endCol: number }
   | { type: 'HANGMAN'; itemId: string; guessedLetters: string[] };
 
+export type HangmanReveal = {
+  itemId: string;
+  revealedMask: string;
+  mistakesRemaining: number;
+  finished: boolean;
+  won: boolean;
+};
+
 export type AssessmentResult = {
   attemptId: string;
   scope: ActivityScope;
@@ -68,6 +76,14 @@ export function prepareLessonAssessment(lessonId: string) {
 export function prepareLevelChallenge(levelId: string) {
   return apiFetch<AssessmentSession>(`/levels/${levelId}/challenge-session`, {
     method: 'POST', headers: idempotencyHeader('challenge'),
+  });
+}
+
+/** Revelado en vivo del ahorcado durante la evaluación; no consume la sesión. */
+export function revealHangman(assessmentToken: string, itemId: string, guessedLetters: string[]) {
+  return apiFetch<HangmanReveal>('/evaluations/reveal', {
+    method: 'POST',
+    body: JSON.stringify({ assessmentToken, itemId, guessedLetters }),
   });
 }
 
