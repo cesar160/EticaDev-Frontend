@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import BrandLogo from '../../components/common/BrandLogo';
 import TabDataState from '../../components/common/TabDataState';
 import TabScreenLayout from '../../components/layout/TabScreenLayout';
@@ -28,16 +28,14 @@ export default function LevelsScreen() {
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
 
-  useEffect(() => {
+  // Se recarga al enfocar la pestaña para reflejar el progreso real (desbloqueo de lecciones).
+  useFocusEffect(useCallback(() => {
     if (!apiConfigured) {
       setError('No hay conexión con la API.');
       return;
     }
     let active = true;
     setError('');
-    setLevel(undefined);
-    setChallenge(undefined);
-    setLessons([]);
     (async () => {
       const [home, catalog] = await Promise.all([readHome(), readLevels()]);
       const preferred = home.currentLevel?.id
@@ -54,7 +52,7 @@ export default function LevelsScreen() {
       setError(errorMessage(cause));
     });
     return () => { active = false; };
-  }, [attempt]);
+  }, [attempt]));
 
   if (!level || !challenge) {
     return <TabDataState active="Lecciones" title="Tus lecciones" error={error}
