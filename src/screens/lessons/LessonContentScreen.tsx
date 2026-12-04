@@ -74,6 +74,7 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
   const [titleHeight, setTitleHeight] = useState(0);
   const [paragraphsHeight, setParagraphsHeight] = useState(0);
   const [detailHeight, setDetailHeight] = useState(0);
+  const [bubbleHeight, setBubbleHeight] = useState(0);
 
   function goToAssessmentIntro() {
     if (!lessonId) {
@@ -119,7 +120,7 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
   const contentBottom = data.example || data.ideas || data.questionIntro
     ? detailTop + detailHeight / scale
     : paragraphsTop + paragraphsHeight / scale;
-  const requiredCardHeight = contentBottom + 240;
+  const requiredCardHeight = contentBottom + Math.max(240, bubbleHeight / scale + 145);
   const extra = Math.max(0, height - insets.top - insets.bottom - 16 - data.height, requiredCardHeight - data.cardHeight);
   const canvasHeight = data.height + extra;
   const cardHeight = data.cardHeight + extra;
@@ -161,7 +162,7 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
 
           <View onLayout={event => setParagraphsHeight(event.nativeEvent.layout.height)} style={{ position: 'absolute', left: px(18), top: px(paragraphsTop), width: px(318) }}>
             {data.paragraphs.map((text, i) => (
-              <Text key={i} style={[styles.body, { fontSize: px(14), lineHeight: px(20), marginBottom: px(10) }]}>{text}</Text>
+              <Text key={i} style={[styles.body, { fontSize: Math.max(14, px(14)), lineHeight: Math.max(20, px(20)), marginBottom: px(10) }]}>{text}</Text>
             ))}
           </View>
 
@@ -171,7 +172,7 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
                 <IdeaIcon size={px(20)} />
                 <Text style={[styles.boxTitle, { fontSize: px(15) }]}>Ejemplo</Text>
               </View>
-              <Text style={[styles.boxBody, { fontSize: px(13), lineHeight: px(19), marginTop: px(10) }]}>{data.example}</Text>
+               <Text style={[styles.boxBody, { fontSize: Math.max(13, px(13)), lineHeight: Math.max(19, px(19)), marginTop: px(10) }]}>{data.example}</Text>
             </View>
           )}
 
@@ -180,7 +181,7 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
               {data.ideas.map((text) => (
                 <View key={text} style={[styles.tintBoxInline, { minHeight: px(60), borderRadius: px(16), padding: px(12), flexDirection: 'row', alignItems: 'center', gap: px(12) }]}>
                   <CheckCircle size={px(24)} />
-                  <Text style={[styles.boxBody, { fontSize: px(13), lineHeight: px(18), flex: 1 }]}>{text}</Text>
+                   <Text style={[styles.boxBody, { fontSize: Math.max(13, px(13)), lineHeight: Math.max(18, px(18)), flex: 1 }]}>{text}</Text>
                 </View>
               ))}
             </View>
@@ -196,7 +197,7 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
                 {data.questions?.map((q) => (
                   <View key={q} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: px(8) }}>
                     <View style={{ width: px(5), height: px(5), borderRadius: px(3), backgroundColor: colors.greenDeep, marginTop: px(7) }} />
-                    <Text style={[styles.boxBody, { fontSize: px(13), lineHeight: px(18), flex: 1 }]}>{q}</Text>
+                     <Text style={[styles.boxBody, { fontSize: Math.max(13, px(13)), lineHeight: Math.max(18, px(18)), flex: 1 }]}>{q}</Text>
                   </View>
                 ))}
               </View>
@@ -210,8 +211,9 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
             label="Tapi en la lección"
           />
           {data.bubble && (
-            <View style={[styles.bubble, { left: px(step === 1 ? 202 : 20), bottom: px(100), width: px(150), minHeight: px(84), borderRadius: px(14), paddingHorizontal: px(12), paddingVertical: px(10) }]}>
-              <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(13), lineHeight: px(18), textAlign: 'center' }}>
+             <View onLayout={event => setBubbleHeight(event.nativeEvent.layout.height)}
+               style={[styles.bubble, { left: px(step === 1 ? 202 : 20), bottom: px(100), width: px(150), minHeight: px(84), borderRadius: px(14), paddingHorizontal: px(12), paddingVertical: px(10) }]}>
+               <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: Math.max(13, px(13)), lineHeight: Math.max(18, px(18)), textAlign: 'center' }}>
                 {step === 1 ? 'Vamos a comenzar con lo básico' : 'Recuerda las ideas clave antes de continuar'}
               </Text>
             </View>
@@ -224,7 +226,7 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
           ))}
         </View>
 
-        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={[styles.secondary, { left: px(20), top: px(buttonsTop), width: px(170), height: px(51), borderRadius: px(26) }]}>
+         <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={[styles.secondary, { left: px(20), top: px(buttonsTop), width: px(170), minHeight: 48, height: px(51), borderRadius: px(26) }]}>
           <Text style={[styles.secondaryText, { fontSize: px(15) }]}>‹ Volver</Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -233,7 +235,7 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
             if (step < 3) navigation.push('LessonContent', { step: (step + 1) as 1 | 2 | 3, lessonId, levelTitle, totalLessons });
             else goToAssessmentIntro();
           }}
-          style={[styles.primary, { left: px(198), top: px(buttonsTop), width: px(172), height: px(51), borderRadius: px(26) }]}
+           style={[styles.primary, { left: px(198), top: px(buttonsTop), width: px(172), minHeight: 48, height: px(51), borderRadius: px(26) }]}
         >
           <Text style={[styles.primaryText, { fontSize: px(15) }]}>Continuar ›</Text>
         </TouchableOpacity>

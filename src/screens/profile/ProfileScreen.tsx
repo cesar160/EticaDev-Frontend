@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { getProfile, logout, type UserProfile } from '../../api/account';
 import { readHome, readProgress, type HomeSummary, type ProgressOverview } from '../../api/content';
@@ -16,6 +16,8 @@ import type { RootScreenProps } from '../../navigation/types';
 import { form, FormAction } from './ProfileForm';
 
 export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>) {
+  const { width, fontScale } = useWindowDimensions();
+  const compact = width < 370 || fontScale > 1.15;
   const [profile, setProfile] = useState<UserProfile>();
   const [home, setHome] = useState<HomeSummary>();
   const [progress, setProgress] = useState<ProgressOverview>();
@@ -92,7 +94,7 @@ export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>
         </View>
 
         <Text style={styles.section}>Mi progreso</Text>
-        <View style={styles.progressCard}>
+        <View style={[styles.progressCard, compact && styles.progressCardCompact]}>
           <View style={styles.metric}>
             <View style={styles.metricIcon}><Star size={22} /></View>
             <View style={styles.metricCopy}><Text style={styles.metricValue}>{home.xp.totalXp}</Text><Text style={styles.metricLabel}>Puntos</Text></View>
@@ -101,7 +103,7 @@ export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>
             <View style={styles.metricIcon}><BadgeIcon /></View>
             <View style={styles.metricCopy}><Text style={styles.metricValue}>{home.xp.earnedBadgeCount}</Text><Text style={styles.metricLabel}>Insignias</Text></View>
           </View>
-          <View style={styles.advance}>
+          <View style={[styles.advance, compact && styles.advanceCompact]}>
             <Text style={styles.advanceLabel}>Mi avance ›</Text>
             <View style={styles.advanceRow}>
               <View style={styles.ring}><Text style={styles.ringText}>{progress.completedLessons}/{progress.totalLessons}</Text></View>
@@ -109,7 +111,7 @@ export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>
             </View>
           </View>
         </View>
-        <View style={styles.energyCard}>
+        <View style={[styles.energyCard, compact && styles.energyCardCompact]}>
           <View style={styles.energyInfo}>
             <Text style={styles.cardTitle}>Energía</Text>
             <View style={styles.energyRow}>
@@ -121,7 +123,7 @@ export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>
             </View>
             <Text style={styles.recharge}>{recharge}</Text>
           </View>
-          <View style={styles.energyMascot}>
+          <View style={[styles.energyMascot, compact && styles.energyMascotCompact]}>
             <TapiMascot mood="saludando" size={78} label="Tapi en el perfil" style={styles.tapiInEnergy} />
             <View style={styles.energyBubble}><Text style={styles.energyBubbleText}>Te quedan{'\n'}{energy.current} energías</Text></View>
           </View>
@@ -192,31 +194,35 @@ const styles = StyleSheet.create({
   avatar: { width: 64, height: 64, borderRadius: 32 },
   identity: { flex: 1, gap: 3 },
   identityTitle: { color: colors.ink, fontFamily: fontFamily.bold, fontSize: 17 },
-  identityText: { color: colors.inkMuted, fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17, flexWrap: 'wrap' },
+  identityText: { color: colors.inkMuted, fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 20, flexWrap: 'wrap' },
   section: { color: colors.ink, fontFamily: fontFamily.bold, fontSize: 17, marginTop: 2 },
   cardTitle: { color: colors.ink, fontFamily: fontFamily.bold, fontSize: 16 },
   progressCard: { backgroundColor: colors.surface, borderRadius: 20, padding: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
+  progressCardCompact: { flexWrap: 'wrap', justifyContent: 'flex-start', columnGap: 22, rowGap: 16 },
   metric: { flexDirection: 'row', alignItems: 'center', flexShrink: 1, gap: 5 },
   metricIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
   metricCopy: { minWidth: 38 },
   metricValue: { color: colors.ink, fontFamily: fontFamily.extrabold, fontSize: 17 },
-  metricLabel: { color: colors.inkMuted, fontFamily: fontFamily.regular, fontSize: 10 },
+  metricLabel: { color: colors.inkMuted, fontFamily: fontFamily.regular, fontSize: 12 },
   advance: { alignItems: 'center', flexShrink: 1, gap: 6 },
-  advanceLabel: { color: colors.inkMuted, fontFamily: fontFamily.regular, fontSize: 10 },
+  advanceCompact: { width: '100%', alignItems: 'flex-start' },
+  advanceLabel: { color: colors.inkMuted, fontFamily: fontFamily.regular, fontSize: 12 },
   advanceRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   ring: { width: 43, height: 43, borderRadius: 22, borderWidth: 4, borderColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
-  ringText: { color: colors.ink, fontFamily: fontFamily.bold, fontSize: 11 },
-  advanceText: { color: colors.inkMuted, fontFamily: fontFamily.regular, fontSize: 9, lineHeight: 13 },
+  ringText: { color: colors.ink, fontFamily: fontFamily.bold, fontSize: 12 },
+  advanceText: { color: colors.inkMuted, fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 17 },
   energyCard: { backgroundColor: colors.surface, borderRadius: 20, padding: 15, flexDirection: 'row', alignItems: 'center', minHeight: 98 },
+  energyCardCompact: { flexWrap: 'wrap' },
   energyInfo: { flex: 1, gap: 8 },
   energyRow: { flexDirection: 'row', alignItems: 'center', gap: 9, flexWrap: 'wrap' },
   energyBar: { width: 16, height: 20, borderRadius: 8, backgroundColor: colors.green, transform: [{ rotate: '28deg' }] },
   energyEmpty: { backgroundColor: colors.border },
-  recharge: { color: colors.inkMuted, fontFamily: fontFamily.regular, fontSize: 11 },
+  recharge: { color: colors.inkMuted, fontFamily: fontFamily.regular, fontSize: 12 },
   energyMascot: { flexDirection: 'row', alignItems: 'center', marginLeft: 2 },
+  energyMascotCompact: { width: '100%', justifyContent: 'center' },
   tapiInEnergy: { transform: [{ translateY: 8 }] },
-  energyBubble: { backgroundColor: colors.mintWash, borderRadius: 12, padding: 5, maxWidth: 76 },
-  energyBubbleText: { color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: 10, lineHeight: 12 },
+  energyBubble: { backgroundColor: colors.mintWash, borderRadius: 12, padding: 8, maxWidth: 112 },
+  energyBubbleText: { color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: 12, lineHeight: 16 },
   badgesCard: { backgroundColor: colors.surface, borderRadius: 20, padding: 16, gap: 12 },
   badgesHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
   link: { minHeight: 48, justifyContent: 'center' },
@@ -224,7 +230,7 @@ const styles = StyleSheet.create({
   badgeList: { flexDirection: 'row', gap: 8 },
   badgeTile: { flex: 1, minWidth: 0, minHeight: 102, backgroundColor: colors.background, borderRadius: 14, alignItems: 'center', justifyContent: 'center', padding: 6, gap: 8 },
   badgeSymbol: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.mintWash, alignItems: 'center', justifyContent: 'center' },
-  badgeName: { color: colors.ink, fontFamily: fontFamily.regular, fontSize: 10, textAlign: 'center' },
+  badgeName: { color: colors.ink, fontFamily: fontFamily.regular, fontSize: 12, textAlign: 'center' },
   emptyText: { color: colors.inkMuted, fontFamily: fontFamily.regular, fontSize: 13, paddingVertical: 14 },
   menuGroup: { marginTop: 2 },
   menu: { backgroundColor: colors.surface, padding: 16, borderRadius: 20 },
