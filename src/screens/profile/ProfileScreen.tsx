@@ -122,7 +122,7 @@ export default function ProfileScreen({ navigation }: RootScreenProps<'Profile'>
             <Text style={styles.recharge}>{recharge}</Text>
           </View>
           <View style={styles.energyMascot}>
-            <TapiMascot mood="saludando" size={78} label="Tapi en el perfil" />
+            <TapiMascot mood="saludando" size={78} label="Tapi en el perfil" style={styles.tapiInEnergy} />
             <View style={styles.energyBubble}><Text style={styles.energyBubbleText}>Te quedan{'\n'}{energy.current} energías</Text></View>
           </View>
         </View>
@@ -214,6 +214,7 @@ const styles = StyleSheet.create({
   energyEmpty: { backgroundColor: colors.border },
   recharge: { color: colors.inkMuted, fontFamily: fontFamily.regular, fontSize: 11 },
   energyMascot: { flexDirection: 'row', alignItems: 'center', marginLeft: 2 },
+  tapiInEnergy: { transform: [{ translateY: 8 }] },
   energyBubble: { backgroundColor: colors.mintWash, borderRadius: 12, padding: 5, maxWidth: 76 },
   energyBubbleText: { color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: 10, lineHeight: 12 },
   badgesCard: { backgroundColor: colors.surface, borderRadius: 20, padding: 16, gap: 12 },
