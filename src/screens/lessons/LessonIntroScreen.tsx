@@ -54,7 +54,7 @@ export default function LessonIntroScreen({ route }: RootScreenProps<'LessonIntr
   const startTop = 58 + cardHeight + 28;
   const backTop = startTop + 62;
   const tapiTop = cardHeight - tapiSize + 10;
-  const bubbleTop = tapiTop + 20;
+  const bubbleTop = tapiTop + 8;
   const position = lesson?.position ?? 1;
   const minutes = lesson?.estimatedMinutes ?? 5;
   const xp = rules?.rewards.lessonFirstPassXp ?? 100;
@@ -112,8 +112,8 @@ export default function LessonIntroScreen({ route }: RootScreenProps<'LessonIntr
             <MetaChip icon="energy" label={`${failureCost} energía`} />
           </View>
 
-          <View style={[styles.bubble, { left: px(238), top: px(bubbleTop), width: px(116), height: px(64), borderRadius: px(14) }]}>
-            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(10), textAlign: 'center' }}>
+          <View style={[styles.bubble, { left: px(192), top: px(bubbleTop), width: px(150), minHeight: px(84), borderRadius: px(14), paddingHorizontal: px(12), paddingVertical: px(10) }]}>
+            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(13), lineHeight: px(18), textAlign: 'center' }}>
               {'Vamos a comenzar\ncon lo básico'}
             </Text>
             <View style={[styles.tail, { left: px(16), bottom: px(-7) }]} />

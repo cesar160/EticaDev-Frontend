@@ -148,7 +148,7 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
         <Text style={[styles.levelTitle, { left: px(20), top: px(113), fontSize: px(14) }]}>{levelTitle ?? 'Nivel 1'}</Text>
         <Text style={[styles.caption, { left: px(20), top: px(133), fontSize: px(12) }]}>Contenido de la lección</Text>
         <Text style={[styles.caption, { right: px(20), top: px(118), fontSize: px(12) }]}>{lesson?.position ?? 1}/{totalLessons ?? 4} lecciones</Text>
-        <View style={[styles.track, { left: px(20), top: px(160), width: px(350), height: px(6), borderRadius: px(3) }]}>
+         <View style={[styles.track, { left: px(20), top: px(160), width: px(300), height: px(6), borderRadius: px(3) }]}>
           <View style={{ width: `${progressPercent}%`, height: '100%', backgroundColor: colors.green, borderRadius: px(3) }} />
         </View>
         <Text style={[styles.caption, { right: px(20), top: px(156), fontSize: px(11) }]}>{progressPercent}%</Text>
@@ -210,9 +210,9 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
             label="Tapi en la lección"
           />
           {data.bubble && (
-            <View style={[styles.bubble, { left: px(step === 1 ? 238 : 20), bottom: px(100), width: px(116), height: px(64), borderRadius: px(14) }]}>
-              <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(10), textAlign: 'center' }}>
-                Vamos a comenzar con lo básico
+            <View style={[styles.bubble, { left: px(step === 1 ? 202 : 20), bottom: px(100), width: px(150), minHeight: px(84), borderRadius: px(14), paddingHorizontal: px(12), paddingVertical: px(10) }]}>
+              <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(13), lineHeight: px(18), textAlign: 'center' }}>
+                {step === 1 ? 'Vamos a comenzar con lo básico' : 'Recuerda las ideas clave antes de continuar'}
               </Text>
             </View>
           )}
