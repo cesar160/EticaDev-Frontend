@@ -31,9 +31,10 @@ export async function currentDocument(type: DocumentType): Promise<LegalDocument
 }
 
 export function registerAccount(name: string, email: string, age: number, password: string,
-  termsVersionId: string, privacyNoticeVersionId: string) {
+  termsVersionId: string, privacyNoticeVersionId: string, demoAccessCode?: string) {
   return apiFetch('/auth/register', {
     method: 'POST',
+    headers: demoAccessCode ? { 'X-Demo-Access-Code': demoAccessCode } : undefined,
     body: JSON.stringify({ name, email, age, password, legal: {
       termsVersionId, termsAccepted: true, privacyNoticeVersionId, privacyNoticeAcknowledged: true,
     } }),
