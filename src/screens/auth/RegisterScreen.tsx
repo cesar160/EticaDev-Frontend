@@ -32,17 +32,13 @@ export default function RegisterScreen() {
   const [age, setAge] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [demoAccessCode, setDemoAccessCode] = useState('');
 
   const [documents, setDocuments] = useState<LegalDocument[]>();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
   const [legalFailed, setLegalFailed] = useState(false);
-  const remoteDemo = Boolean(documents?.some(doc => doc.estado === 'DEMO')
-    && process.env.EXPO_PUBLIC_API_URL?.startsWith('https://'));
-  const extra = remoteDemo ? 96 : 0;
-  const canvasHeight = px(1240 + extra);
+  const canvasHeight = px(1240);
 
   useEffect(() => {
     if (!apiConfigured) return;
@@ -62,7 +58,6 @@ export default function RegisterScreen() {
     else if (!/^\d+$/.test(age) || Number(age) < 18 || Number(age) > 120) issue = 'La edad de registro es de 18 a 120 años.';
     else if (password.length < 12 || password.length > 128) issue = 'Usa una contraseña de 12 a 128 caracteres.';
     else if (password !== confirm) issue = 'Las contraseñas deben coincidir.';
-    else if (remoteDemo && !demoAccessCode.trim()) issue = 'Introduce el código de acceso de la demostración.';
     else if (!accepted) issue = 'Acepta los términos y confirma que leíste el aviso.';
     if (issue || !apiConfigured || !documents) {
       setMessage(issue || (apiConfigured ? 'Espera a que carguen los documentos.' : 'Configura EXPO_PUBLIC_API_URL para crear una cuenta.'));
@@ -72,7 +67,7 @@ export default function RegisterScreen() {
     setBusy(true);
     try {
       await registerAccount(name.trim(), email.trim(), Number(age), password,
-        documents[0].id, documents[1].id, remoteDemo ? demoAccessCode.trim() : undefined);
+        documents[0].id, documents[1].id);
       if (navigation.isFocused()) navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
     } catch (cause) {
       setMessage(errorMessage(cause));
@@ -146,15 +141,7 @@ export default function RegisterScreen() {
           </View>
         ))}
 
-        {remoteDemo && (
-          <View style={{ position: 'absolute', top: px(984), left: px(50) }}>
-            <TextField label="Código de acceso a la demo" placeholder="Código facilitado por el profesor"
-              icon="lock" secure value={demoAccessCode} onChangeText={setDemoAccessCode}
-              width={px(294)} height={px(52)} labelFontSize={px(14)} inputFontSize={px(15)} />
-          </View>
-        )}
-
-        <View style={[styles.legalRow, { top: px(985 + extra), left: px(50), width: px(300) }]}>
+        <View style={[styles.legalRow, { top: px(985), left: px(50), width: px(300) }]}>
           <TouchableOpacity
             accessibilityRole="checkbox"
             accessibilityState={{ checked: accepted, disabled: apiConfigured && !documents }}
@@ -203,14 +190,14 @@ export default function RegisterScreen() {
         </View>
 
         {legalFailed && (
-          <View style={{ position: 'absolute', top: px(1040 + extra), left: px(24), right: px(24), flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: px(6) }}>
+          <View style={{ position: 'absolute', top: px(1040), left: px(24), right: px(24), flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: px(6) }}>
             <Text style={{ fontSize: px(11), color: colors.inkMuted, fontFamily: fontFamily.regular }}>
               Sin los documentos no se puede crear la cuenta.
             </Text>
           </View>
         )}
 
-        <View style={{ position: 'absolute', top: px(1070 + extra), left: px(62.5) }}>
+        <View style={{ position: 'absolute', top: px(1070), left: px(62.5) }}>
           <PrimaryButton
             label={busy ? "Creando cuenta…" : "Crear cuenta"}
             disabled={busy}
@@ -221,8 +208,8 @@ export default function RegisterScreen() {
           />
         </View>
 
-        <Text accessibilityLiveRegion="polite" style={{ position: 'absolute', top: px(1134 + extra), left: px(20), right: px(20), textAlign: 'center' }}>{message}</Text>
-        <View style={[styles.footerRow, { position: 'absolute', top: px(1192 + extra), left: 0, right: 0 }]}>
+        <Text accessibilityLiveRegion="polite" style={{ position: 'absolute', top: px(1134), left: px(20), right: px(20), textAlign: 'center' }}>{message}</Text>
+        <View style={[styles.footerRow, { position: 'absolute', top: px(1192), left: 0, right: 0 }]}>
           <TouchableOpacity accessibilityRole="link" onPress={() => navigation.navigate('Login')} style={styles.footerRow}>
             <Text style={[styles.footerText, { fontSize: px(14) }]}>¿Ya tienes una cuenta? </Text>
             <Text style={[styles.footerLink, { fontSize: px(14) }]}>Iniciar sesión</Text>
