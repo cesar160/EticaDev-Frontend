@@ -3,7 +3,6 @@ import { apiConfigured, errorMessage } from '../../api/httpClient';
 import { useEffect, useState } from 'react';
 import {
 
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -15,6 +14,7 @@ import Svg, { Path } from 'react-native-svg';
 import BrandLogo from '../../components/common/BrandLogo';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import TextField from '../../components/common/TextField';
+import KeyboardFormScrollView from '../../components/common/KeyboardFormScrollView';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame, typography } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
@@ -92,7 +92,7 @@ export default function RegisterScreen() {
   ];
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+    <KeyboardFormScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
       <View style={[styles.canvas, { width: canvasWidth, height: canvasHeight }]}>
         <View style={[styles.logoRow, { top: px(56) }]}>
           <BrandLogo scale={scale} />
@@ -215,7 +215,7 @@ export default function RegisterScreen() {
           </TouchableOpacity>
         </View>
       </View>
-    </ScrollView>
+    </KeyboardFormScrollView>
   );
 }
 

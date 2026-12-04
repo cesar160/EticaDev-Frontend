@@ -3,7 +3,6 @@ import { login } from '../../api/account';
 import { useState } from 'react';
 import {
 
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -14,6 +13,7 @@ import { useNavigation } from '@react-navigation/native';
 import BrandLogo from '../../components/common/BrandLogo';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import TextField from '../../components/common/TextField';
+import KeyboardFormScrollView from '../../components/common/KeyboardFormScrollView';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame, typography } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
@@ -55,7 +55,7 @@ export default function LoginScreen() {
   }
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+    <KeyboardFormScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
       <View style={[styles.canvas, { width: canvasWidth, height: canvasHeight }]}>
         <View style={[styles.logoRow, { top: px(56) }]}>
           <BrandLogo scale={scale} />
@@ -145,7 +145,7 @@ export default function LoginScreen() {
           </TouchableOpacity>
         </View>
       </View>
-    </ScrollView>
+    </KeyboardFormScrollView>
   );
 }
 

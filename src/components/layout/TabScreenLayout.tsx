@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { RootScreenProps } from '../../navigation/types';
 import { colors } from '../../theme';
 import BottomTabBar, { type TabKey } from './BottomTabBar';
+import KeyboardFormScrollView from '../common/KeyboardFormScrollView';
 
 const destinations = { Inicio: 'AccountHome', Lecciones: 'Levels', Juegos: 'Games', Perfil: 'Profile' } as const;
 
@@ -12,9 +13,9 @@ export default function TabScreenLayout({ active, children }: { active: TabKey; 
   const navigation = useNavigation<RootScreenProps<'AccountHome'>['navigation']>();
   return (
     <SafeAreaView style={styles.screen}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+      <KeyboardFormScrollView contentContainerStyle={styles.content}>
         {children}
-      </ScrollView>
+      </KeyboardFormScrollView>
       <BottomTabBar active={active} onTab={tab => navigation.navigate(destinations[tab], undefined, { pop: true })} />
     </SafeAreaView>
   );

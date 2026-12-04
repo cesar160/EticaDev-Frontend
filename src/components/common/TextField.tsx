@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import {
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
   View,
+  type TextInputInstance,
   type TextInputProps,
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { colors, fontFamily } from '../../theme';
+import { FormFieldVisibility } from './KeyboardFormScrollView';
 
 export type TextFieldIcon = 'mail' | 'lock' | 'person';
 
@@ -85,6 +87,8 @@ export default function TextField({
   inputFontSize = 15,
 }: Props) {
   const [hidden, setHidden] = useState(secure);
+  const input = useRef<TextInputInstance>(null);
+  const reveal = useContext(FormFieldVisibility);
   const inputProps: TextInputProps = {
     value,
     onChangeText,
@@ -104,7 +108,7 @@ export default function TextField({
         <View style={styles.icon}>
           <FieldIcon name={icon} size={height * 0.38} />
         </View>
-        <TextInput style={[styles.input, { fontSize: inputFontSize }]} {...inputProps} />
+        <TextInput ref={input} onFocus={() => reveal(input.current)} style={[styles.input, { fontSize: inputFontSize }]} {...inputProps} />
         {secure && (
           <TouchableOpacity
             onPress={() => setHidden((h) => !h)}
