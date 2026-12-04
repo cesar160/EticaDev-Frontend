@@ -60,7 +60,7 @@ export default function RegisterScreen() {
     else if (password !== confirm) issue = 'Las contraseñas deben coincidir.';
     else if (!accepted) issue = 'Acepta los términos y confirma que leíste el aviso.';
     if (issue || !apiConfigured || !documents) {
-      setMessage(issue || (apiConfigured ? 'Espera a que carguen los documentos.' : 'Registro de muestra. Explora la demo desde Bienvenida.'));
+      setMessage(issue || (apiConfigured ? 'Espera a que carguen los documentos.' : 'Configura EXPO_PUBLIC_API_URL para crear una cuenta.'));
       return;
     }
     setMessage('');

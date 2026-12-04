@@ -34,7 +34,7 @@ export default function LoginScreen() {
 
   async function submit() {
     if (!apiConfigured) {
-      setMessage('La demo se abre desde Bienvenida, sin credenciales.');
+      setMessage('Configura EXPO_PUBLIC_API_URL para iniciar sesión.');
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || !password) {
