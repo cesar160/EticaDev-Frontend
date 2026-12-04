@@ -8,27 +8,21 @@ export type RootStackParamList = {
   Welcome: undefined;
   Login: undefined;
   Register: undefined;
-  Home: undefined;
   Levels: undefined;
-  LevelDetail: { levelId: string };
-  Lesson: { lessonId: string };
-  LessonIntro: undefined;
-  LessonContent: { step?: 1 | 2 | 3 };
-  Assessment: { sessionId: string };
-  AssessmentIntro: undefined;
-  Quiz: { variant?: 'assessment' | 'review' };
+  LessonIntro?: { lessonId?: string; levelTitle?: string; totalLessons?: number };
+  LessonContent: { step?: 1 | 2 | 3; lessonId?: string; levelTitle?: string; totalLessons?: number };
+  AssessmentIntro: { lessonId?: string; levelTitle?: string; totalLessons?: number };
   QuizReviewSelection: { kind?: 'quiz' | 'sopa' | 'ahorcado' };
-  WordSearchGame: undefined;
-  HangmanGame: undefined;
   WordSearchSelection: { kind?: 'sopa' };
   HangmanSelection: { kind?: 'ahorcado' };
-  AssessmentResult: { variant?: 'quiz-review' | 'lesson-passed' | 'level-passed' | 'failed' | 'sopa-passed' | 'sopa-retry' | 'ahorcado-passed' | 'ahorcado-retry' };
+  AssessmentResult: {
+    variant?: 'lesson-passed' | 'level-passed' | 'failed';
+    result?: import('../api/assessments').AssessmentResult;
+  };
   Games: undefined;
-  Challenge: { sessionId: string };
-  Result: { resultId: string };
-  GameOptions: undefined;
-  GameSession: { sessionId: string };
-  Progress: undefined;
+  GamePlay: { sessionId: string };
+  Challenge: { session: import('../api/assessments').AssessmentSession; levelTitle?: string };
+  ChallengeIntro?: { levelId: string; levelTitle?: string };
   Badges: undefined;
   BadgeDetail: { name: string; description: string };
   Profile: undefined;
@@ -38,8 +32,6 @@ export type RootStackParamList = {
   Legal: { type: 'TERMS' | 'PRIVACY_NOTICE'; documents?: import('../api/account').LegalDocument[] };
   Consents: undefined;
   Arco: undefined;
-  Offline: undefined;
-  AppState: { variant?: 'error' | 'preparing' | 'no-energy' | 'no-lessons' };
 };
 
 /** Destinos de las tabs principales según el mapa de navegación del kit. */

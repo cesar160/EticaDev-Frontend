@@ -6,10 +6,10 @@ import type { RootScreenProps } from '../../navigation/types';
 import { colors } from '../../theme';
 import BottomTabBar, { type TabKey } from './BottomTabBar';
 
-const destinations = { Inicio: 'Home', Lecciones: 'Levels', Juegos: 'Games', Perfil: 'Profile' } as const;
+const destinations = { Inicio: 'AccountHome', Lecciones: 'Levels', Juegos: 'Games', Perfil: 'Profile' } as const;
 
 export default function TabScreenLayout({ active, children }: { active: TabKey; children: ReactNode }) {
-  const navigation = useNavigation<RootScreenProps<'Home'>['navigation']>();
+  const navigation = useNavigation<RootScreenProps<'AccountHome'>['navigation']>();
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>

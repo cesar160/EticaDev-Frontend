@@ -125,10 +125,6 @@ export default function WelcomeScreen() {
             onPress={() => navigation.navigate('Login')}
           />
         </View>
-        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('Home')}
-          style={{ position: 'absolute', top: px(754), left: 0, right: 0, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold }}>Explorar demo sin cuenta</Text>
-        </TouchableOpacity>
       </View>
     </ScrollView>
   );

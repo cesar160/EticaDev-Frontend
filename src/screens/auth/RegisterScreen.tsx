@@ -143,8 +143,9 @@ export default function RegisterScreen() {
         <View style={[styles.legalRow, { top: px(985), left: px(50), width: px(300) }]}>
           <TouchableOpacity
             accessibilityRole="checkbox"
-            accessibilityState={{ checked: accepted }}
+            accessibilityState={{ checked: accepted, disabled: apiConfigured && !documents }}
             accessibilityLabel="He leído y acepto los Términos y Condiciones y el Aviso de Privacidad"
+            accessibilityHint={apiConfigured && !documents ? 'Se habilita cuando el backend entrega los documentos legales.' : undefined}
             disabled={apiConfigured && !documents}
             hitSlop={8}
             onPress={() => setAccepted((v) => !v)}
@@ -186,6 +187,14 @@ export default function RegisterScreen() {
             </TouchableOpacity>
           </View>
         </View>
+
+        {legalFailed && (
+          <View style={{ position: 'absolute', top: px(1040), left: px(24), right: px(24), flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: px(6) }}>
+            <Text style={{ fontSize: px(11), color: colors.inkMuted, fontFamily: fontFamily.regular }}>
+              Sin los documentos no se puede crear la cuenta.
+            </Text>
+          </View>
+        )}
 
         <View style={{ position: 'absolute', top: px(1070), left: px(62.5) }}>
           <PrimaryButton

@@ -1,6 +1,6 @@
 # Integración de Tapi en React Native
 
-Este ejemplo de importación supone un archivo ubicado en `src/screens/home/HomeScreen.tsx`. Estos archivos son ejemplos iniciales a copiar a `src/components/mascot/`, **no código ya aplicado a GitHub**. Los PNG van en `assets/tapi/`. Para que funcionen las importaciones `require('../../../assets/tapi/...')` ambos deben estar exactamente en esas rutas.
+Este ejemplo de importación supone un archivo ubicado en `src/screens/home/AccountHomeScreen.tsx`. Estos archivos son ejemplos iniciales a copiar a `src/components/mascot/`, **no código ya aplicado a GitHub**. Los PNG van en `assets/tapi/`. Para que funcionen las importaciones `require('../../../assets/tapi/...')` ambos deben estar exactamente en esas rutas.
 
 ```tsx
 import TapiMascot from '../../components/mascot/TapiMascot';

@@ -1,10 +1,14 @@
+import { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { currentDocument, type LegalDocument } from '../../api/account';
+import { apiConfigured, errorMessage } from '../../api/httpClient';
 import BrandLogo from '../../components/common/BrandLogo';
 
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
+import UserAvatar from '../../components/common/UserAvatar';
 
 const DOCS = {
   TERMS: {
@@ -37,7 +41,19 @@ const DOCS = {
 export default function LegalScreen({ route, navigation }: RootScreenProps<'Legal'>) {
   const type = route.params?.type ?? 'TERMS';
   const doc = DOCS[type];
-  const published = route.params.documents?.find(item => item.type === type);
+  const [remote, setRemote] = useState<LegalDocument[] | undefined>(route.params.documents);
+  const [loadError, setLoadError] = useState('');
+
+  useEffect(() => {
+    if (!apiConfigured || route.params.documents) return;
+    let active = true;
+    Promise.all([currentDocument('TERMS'), currentDocument('PRIVACY_NOTICE')])
+      .then(docs => { if (active) setRemote(docs); })
+      .catch(cause => { if (active) setLoadError(errorMessage(cause)); });
+    return () => { active = false; };
+  }, [apiConfigured, route.params.documents]);
+
+  const published = remote?.find(item => item.type === type);
   const { width } = useWindowDimensions();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
@@ -49,7 +65,7 @@ export default function LegalScreen({ route, navigation }: RootScreenProps<'Lega
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none"><Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
         </TouchableOpacity>
         <View style={[styles.logo, { left: px(76), top: px(61) }]}><BrandLogo scale={scale} /></View>
-        <Image source={require('../../../assets/avatar.png')} style={{ position: 'absolute', right: px(18), top: px(55), width: px(38), height: px(40), borderRadius: px(19) }} />
+        <UserAvatar style={{ position: 'absolute', right: px(18), top: px(55), width: px(38), height: px(40), borderRadius: px(19) }} />
 
         <Text style={[styles.kicker, { left: px(20), top: px(120), fontSize: px(11) }]}>{doc.kicker}</Text>
         <Text style={[styles.title, { left: px(20), top: px(146), width: px(350), fontSize: px(24), lineHeight: px(29) }]}>{published?.title ?? doc.title}</Text>
@@ -65,7 +81,14 @@ export default function LegalScreen({ route, navigation }: RootScreenProps<'Lega
         </View>
 
         <View style={{ marginTop: px(312), marginHorizontal: px(16), gap: 12, paddingBottom: 28 }}>
-          <Text style={styles.metaText}>{published ? 'Versión ' + published.version : 'Borrador de muestra · ' + doc.version}</Text>
+          <Text style={styles.metaText}>
+            {published
+              ? `Versión ${published.version}${published.estado && published.estado !== 'PUBLICADO' ? ` · ${published.estado}` : ''}`
+              : `Borrador de muestra · ${doc.version}`}
+          </Text>
+          {!!published?.avisoAcademico && <Text style={styles.paragraph}>{published.avisoAcademico}</Text>}
+          {!published && !apiConfigured && <Text style={styles.paragraph}>Texto de muestra. Configura EXPO_PUBLIC_API_URL para leer la versión publicada.</Text>}
+          {!!loadError && <Text accessibilityRole="alert" style={styles.paragraph}>{loadError}</Text>}
           <View style={{ backgroundColor: colors.surface, padding: 20, borderRadius: 20, gap: 12 }}>
             {published ? <Text style={styles.paragraph}>{published.content}</Text> : <>
               <Text style={styles.subheading}>{doc.introTitle}</Text>

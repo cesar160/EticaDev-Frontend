@@ -1,4 +1,4 @@
-import { apiConfigured, ApiError, errorMessage, setAccessToken } from '../../api/httpClient';
+import { apiConfigured, ApiError, errorMessage } from '../../api/httpClient';
 import { login } from '../../api/account';
 import { useState } from 'react';
 import {
@@ -44,9 +44,8 @@ export default function LoginScreen() {
     setBusy(true);
     setMessage('');
     try {
-      const token = await login(email.trim(), password);
+      await login(email.trim(), password);
       if (!navigation.isFocused()) return;
-      setAccessToken(token);
       navigation.reset({ index: 0, routes: [{ name: 'AccountHome' }] });
     } catch (cause) {
       setMessage(cause instanceof ApiError && cause.status === 401 ? 'Revisa tu correo y contraseña.' : errorMessage(cause));

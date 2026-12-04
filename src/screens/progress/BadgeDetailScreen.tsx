@@ -5,6 +5,7 @@ import TabScreenLayout from '../../components/layout/TabScreenLayout';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
+import UserAvatar from '../../components/common/UserAvatar';
 
 /** Detalle de insignia del frame `Detalle de insignia · Primer paso.png` (390x950). */
 export default function BadgeDetailScreen({ navigation, route }: RootScreenProps<'BadgeDetail'>) {
@@ -19,7 +20,7 @@ export default function BadgeDetailScreen({ navigation, route }: RootScreenProps
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none"><Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></Svg>
         </TouchableOpacity>
         <View style={[styles.logo, { left: px(76), top: px(61) }]}><BrandLogo scale={scale} /></View>
-        <Image source={require('../../../assets/avatar.png')} style={{ position: 'absolute', right: px(18), top: px(55), width: px(38), height: px(40), borderRadius: px(19) }} />
+        <UserAvatar style={{ position: 'absolute', right: px(18), top: px(55), width: px(38), height: px(40), borderRadius: px(19) }} />
 
         <Text style={[styles.title, { left: px(20), top: px(130), fontSize: px(22) }]}>Detalle de insignia</Text>
         <Text style={[styles.caption, { left: px(20), top: px(160), fontSize: px(13) }]}>Un logro en tu camino de aprendizaje.</Text>

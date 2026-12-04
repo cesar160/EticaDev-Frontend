@@ -1,10 +1,16 @@
+import { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import BrandLogo from '../../components/common/BrandLogo';
+import LessonLoadState from '../../components/common/LessonLoadState';
 import TapiMascot from '../../components/mascot/TapiMascot';
 import type { TapiMood } from '../../components/mascot/tapiLogic';
+import { apiConfigured, errorMessage } from '../../api/httpClient';
+import { readLesson, type LessonDetail } from '../../api/content';
 import { colors, fontFamily, frame } from '../../theme';
 import type { RootScreenProps } from '../../navigation/types';
+import UserAvatar from '../../components/common/UserAvatar';
 
 type Step = 1 | 2 | 3;
 
@@ -60,45 +66,107 @@ const CONTENT: Record<Step, {
 
 /** Contenidos 1–3 de la lección, según los frames `Leccion 1/4/3.png`. */
 export default function LessonContentScreen({ route, navigation }: RootScreenProps<'LessonContent'>) {
+  const { lessonId, levelTitle, totalLessons } = route.params ?? {};
   const step = route.params?.step ?? 1;
-  const data = CONTENT[step];
-  const { width } = useWindowDimensions();
+  const [lesson, setLesson] = useState<LessonDetail>();
+  const [error, setError] = useState('');
+  const [retry, setRetry] = useState(0);
+  const [titleHeight, setTitleHeight] = useState(0);
+  const [paragraphsHeight, setParagraphsHeight] = useState(0);
+  const [detailHeight, setDetailHeight] = useState(0);
+
+  function goToAssessmentIntro() {
+    if (!lessonId) {
+      setError('Selecciona una lección desde el menú para responder su evaluación.');
+      return;
+    }
+    navigation.navigate('AssessmentIntro', {
+      lessonId,
+      levelTitle: levelTitle ?? 'Nivel 1',
+      totalLessons,
+    });
+  }
+
+  useEffect(() => {
+    setLesson(undefined);
+    setError('');
+    if (!apiConfigured || !lessonId) return;
+    let active = true;
+    readLesson(lessonId)
+      .then(detail => { if (active) setLesson(detail); })
+      .catch(cause => { if (active) setError(errorMessage(cause)); });
+    return () => { active = false; };
+  }, [lessonId, retry]);
+
+  const section = lesson?.sections[step - 1];
+  const data = lesson && section ? {
+    ...CONTENT[step],
+    title: section.title,
+    paragraphs: section.body ? [section.body] : [],
+    example: undefined,
+    ideas: step === 2 ? section.bullets : undefined,
+    questionIntro: step === 3 && section.bullets?.length ? 'Ideas clave' : undefined,
+    questions: step === 3 ? section.bullets : undefined,
+  } : CONTENT[step];
+  const progressPercent = Math.round(((lesson?.position ?? 1) / (totalLessons ?? 4)) * 100);
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const scale = Math.min(width, 490) / frame.referenceWidth;
   const px = (n: number) => n * scale;
+  const paragraphsTop = Math.max(110, 57 + titleHeight / scale + 18);
+  const detailBaseTop = data.example ? 288 : data.ideas ? 172 : 190;
+  const detailTop = Math.max(detailBaseTop, paragraphsTop + paragraphsHeight / scale + 18);
+  const contentBottom = data.example || data.ideas || data.questionIntro
+    ? detailTop + detailHeight / scale
+    : paragraphsTop + paragraphsHeight / scale;
+  const requiredCardHeight = contentBottom + 240;
+  const extra = Math.max(0, height - insets.top - insets.bottom - 16 - data.height, requiredCardHeight - data.cardHeight);
+  const canvasHeight = data.height + extra;
+  const cardHeight = data.cardHeight + extra;
+  const dotsTop = data.dotsTop + extra;
+  const buttonsTop = data.buttonsTop + extra;
+
+  if (!section) {
+    return <LessonLoadState title="Contenido de la lección"
+      message={error || (!apiConfigured ? 'No hay conexión con la API.' : !lessonId ? 'Selecciona una lección desde el menú.' : lesson ? 'Esta sección no está disponible.' : undefined)}
+      onRetry={apiConfigured && lessonId && (error || lesson) ? () => setRetry(n => n + 1) : undefined}
+      onBack={() => navigation.navigate('Levels')} />;
+  }
 
   return (
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-      <View style={[styles.canvas, { width: px(390), height: px(data.height) }]}>
+      <View style={[styles.canvas, { width: px(390), height: px(canvasHeight) }]}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Volver" onPress={() => navigation.goBack()} style={[styles.back, { left: px(18), top: px(59), width: px(38), height: px(38), borderRadius: px(19) }]}>
           <Svg width={px(20)} height={px(20)} viewBox="0 0 24 24" fill="none">
             <Path d="m14.5 5-7 7 7 7" stroke={colors.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
           </Svg>
         </TouchableOpacity>
         <View style={[styles.logo, { left: px(76), top: px(66) }]}><BrandLogo scale={scale} /></View>
-        <Image source={require('../../../assets/avatar.png')} style={{ position: 'absolute', right: px(18), top: px(60), width: px(38), height: px(40), borderRadius: px(19) }} />
+        <UserAvatar style={{ position: 'absolute', right: px(18), top: px(60), width: px(38), height: px(40), borderRadius: px(19) }} />
 
-        <Text style={[styles.levelTitle, { left: px(20), top: px(113), fontSize: px(14) }]}>Nivel 1</Text>
-        <Text style={[styles.caption, { left: px(20), top: px(133), fontSize: px(12) }]}>Fundamentos Éticos</Text>
-        <Text style={[styles.caption, { right: px(20), top: px(118), fontSize: px(12) }]}>1/4 lecciones</Text>
+        <Text style={[styles.levelTitle, { left: px(20), top: px(113), fontSize: px(14) }]}>{levelTitle ?? 'Nivel 1'}</Text>
+        <Text style={[styles.caption, { left: px(20), top: px(133), fontSize: px(12) }]}>Contenido de la lección</Text>
+        <Text style={[styles.caption, { right: px(20), top: px(118), fontSize: px(12) }]}>{lesson?.position ?? 1}/{totalLessons ?? 4} lecciones</Text>
         <View style={[styles.track, { left: px(20), top: px(160), width: px(350), height: px(6), borderRadius: px(3) }]}>
-          <View style={{ width: '25%', height: '100%', backgroundColor: colors.green, borderRadius: px(3) }} />
+          <View style={{ width: `${progressPercent}%`, height: '100%', backgroundColor: colors.green, borderRadius: px(3) }} />
         </View>
-        <Text style={[styles.caption, { right: px(20), top: px(156), fontSize: px(11) }]}>25%</Text>
+        <Text style={[styles.caption, { right: px(20), top: px(156), fontSize: px(11) }]}>{progressPercent}%</Text>
 
-        <View style={[styles.card, { left: px(14), top: px(177), width: px(362), height: px(data.cardHeight), borderRadius: px(20) }]}>
+        <View style={[styles.card, { left: px(14), top: px(177), width: px(362), height: px(cardHeight), borderRadius: px(20) }]}>
           <View style={[styles.chip, { left: px(18), top: px(16), paddingHorizontal: px(10), paddingVertical: px(5), borderRadius: px(8) }]}>
-            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(13) }}>Lección 1</Text>
+            <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(13) }}>Lección {lesson?.position ?? 1}</Text>
           </View>
-          <Text style={[styles.title, { left: px(18), top: px(57), width: px(320), fontSize: px(24), lineHeight: px(30) }]}>{data.title}</Text>
+          <Text onLayout={event => setTitleHeight(event.nativeEvent.layout.height)} style={[styles.title, { left: px(18), top: px(57), width: px(320), fontSize: px(24), lineHeight: px(30) }]}>{data.title}</Text>
 
-          <View style={{ position: 'absolute', left: px(18), top: px(110), width: px(318) }}>
+          <View onLayout={event => setParagraphsHeight(event.nativeEvent.layout.height)} style={{ position: 'absolute', left: px(18), top: px(paragraphsTop), width: px(318) }}>
             {data.paragraphs.map((text, i) => (
               <Text key={i} style={[styles.body, { fontSize: px(14), lineHeight: px(20), marginBottom: px(10) }]}>{text}</Text>
             ))}
           </View>
 
           {data.example && (
-            <View style={[styles.tintBox, { left: px(15), top: px(288), width: px(332), height: px(132), borderRadius: px(16), padding: px(16) }]}>
+            <View onLayout={event => setDetailHeight(event.nativeEvent.layout.height)} style={[styles.tintBox, { left: px(15), top: px(detailTop), width: px(332), minHeight: px(132), borderRadius: px(16), padding: px(16) }]}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: px(8) }}>
                 <IdeaIcon size={px(20)} />
                 <Text style={[styles.boxTitle, { fontSize: px(15) }]}>Ejemplo</Text>
@@ -108,7 +176,7 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
           )}
 
           {data.ideas && (
-            <View style={{ position: 'absolute', left: px(15), top: px(172), width: px(332), gap: px(10) }}>
+            <View onLayout={event => setDetailHeight(event.nativeEvent.layout.height)} style={{ position: 'absolute', left: px(15), top: px(detailTop), width: px(332), gap: px(10) }}>
               {data.ideas.map((text) => (
                 <View key={text} style={[styles.tintBoxInline, { minHeight: px(60), borderRadius: px(16), padding: px(12), flexDirection: 'row', alignItems: 'center', gap: px(12) }]}>
                   <CheckCircle size={px(24)} />
@@ -119,7 +187,7 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
           )}
 
           {data.questionIntro && (
-            <View style={[styles.tintBox, { left: px(15), top: px(190), width: px(332), height: px(190), borderRadius: px(16), padding: px(16) }]}>
+            <View onLayout={event => setDetailHeight(event.nativeEvent.layout.height)} style={[styles.tintBox, { left: px(15), top: px(detailTop), width: px(332), minHeight: px(190), borderRadius: px(16), padding: px(16) }]}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: px(8) }}>
                 <QuestionIcon size={px(20)} />
                 <Text style={[styles.boxTitle, { fontSize: px(15) }]}>{data.questionIntro}</Text>
@@ -142,35 +210,36 @@ export default function LessonContentScreen({ route, navigation }: RootScreenPro
             label="Tapi en la lección"
           />
           {data.bubble && (
-            <View style={[styles.bubble, { left: px(190), bottom: px(150), width: px(150), height: px(60), borderRadius: px(16) }]}>
-              <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(13), textAlign: 'center' }}>
+            <View style={[styles.bubble, { left: px(step === 1 ? 238 : 20), bottom: px(100), width: px(116), height: px(64), borderRadius: px(14) }]}>
+              <Text style={{ color: colors.greenDeep, fontFamily: fontFamily.semibold, fontSize: px(10), textAlign: 'center' }}>
                 Vamos a comenzar con lo básico
               </Text>
             </View>
           )}
         </View>
 
-        <View style={[styles.dots, { top: px(data.dotsTop) }]}>
+        <View style={[styles.dots, { top: px(dotsTop) }]}>
           {[1, 2, 3].map((n) => (
             <View key={n} style={[styles.dot, { backgroundColor: n === step ? colors.green : colors.border }]} />
           ))}
         </View>
 
-        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={[styles.secondary, { left: px(20), top: px(data.buttonsTop), width: px(170), height: px(51), borderRadius: px(26) }]}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} style={[styles.secondary, { left: px(20), top: px(buttonsTop), width: px(170), height: px(51), borderRadius: px(26) }]}>
           <Text style={[styles.secondaryText, { fontSize: px(15) }]}>‹ Volver</Text>
         </TouchableOpacity>
         <TouchableOpacity
           accessibilityRole="button"
           onPress={() => {
-            if (step < 3) navigation.push('LessonContent', { step: (step + 1) as 1 | 2 | 3 });
-            else navigation.navigate('AssessmentIntro');
+            if (step < 3) navigation.push('LessonContent', { step: (step + 1) as 1 | 2 | 3, lessonId, levelTitle, totalLessons });
+            else goToAssessmentIntro();
           }}
-          style={[styles.primary, { left: px(198), top: px(data.buttonsTop), width: px(172), height: px(51), borderRadius: px(26) }]}
+          style={[styles.primary, { left: px(198), top: px(buttonsTop), width: px(172), height: px(51), borderRadius: px(26) }]}
         >
           <Text style={[styles.primaryText, { fontSize: px(15) }]}>Continuar ›</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>
+    </SafeAreaView>
   );
 }
 
@@ -201,6 +270,7 @@ function QuestionIcon({ size }: { size: number }) {
 }
 
 const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.background },
   scroll: { flex: 1, backgroundColor: colors.background },
   scrollContent: { alignItems: 'center' },
   canvas: { backgroundColor: colors.background, overflow: 'hidden' },

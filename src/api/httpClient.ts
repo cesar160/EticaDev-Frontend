@@ -1,9 +1,32 @@
-/** URL pública de la API. Sin valor por defecto inventado: sin configurar, falla de forma explícita. */
-const configuredBaseUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 
-export const apiConfigured = Boolean(configuredBaseUrl);
+/**
+ * URL pública de la API. Sin valor por defecto inventado: sin configurar, falla de forma explícita.
+ * El backend publica todas sus rutas bajo /api/v1; si la variable ya lo incluye no se duplica.
+ * En el emulador Android se usa http://10.0.2.2:8080/api/v1; en navegador se traduce a localhost.
+ */
+const rawBaseUrl = process.env.EXPO_PUBLIC_API_URL?.trim();
+const emulatedBaseUrl = Platform.OS === 'web' && rawBaseUrl
+  ? rawBaseUrl.replace(/10\.0\.(2|3)\.2/g, 'localhost')
+  : rawBaseUrl;
+
+export const apiConfigured = Boolean(emulatedBaseUrl);
+
+/** Equipos locales y redes privadas: se les permite http solo para desarrollo. */
+function isLocalHost(hostname: string): boolean {
+  return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1'
+    || hostname.startsWith('10.')
+    || /^192\.168\./.test(hostname)
+    || /^172\.(1[6-9]|2\d|3[01])\./.test(hostname);
+}
+
+/** El refresh token se guarda en almacenamiento seguro; el access token solo vive en memoria. */
+const REFRESH_TOKEN_KEY = 'eticadev.refreshToken';
 
 let accessToken: string | null = null;
+let refreshToken: string | null = null;
+let refreshInFlight: Promise<boolean> | null = null;
 
 export function setAccessToken(token: string | null): void {
   accessToken = token;
@@ -11,6 +34,48 @@ export function setAccessToken(token: string | null): void {
 
 export function getAccessToken(): string | null {
   return accessToken;
+}
+
+async function readStoredRefreshToken(): Promise<string | null> {
+  try {
+    return await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+async function storeRefreshToken(token: string | null): Promise<void> {
+  refreshToken = token;
+  try {
+    if (token) await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, token);
+    else await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
+  } catch {
+    // En web SecureStore puede no estar disponible: el token queda solo en memoria.
+  }
+}
+
+const sessionLostListeners = new Set<() => void>();
+
+/** Avisa a la navegación cuando una sesión queda invalidada por 401. */
+export function onSessionLost(listener: () => void): () => void {
+  sessionLostListeners.add(listener);
+  return () => { sessionLostListeners.delete(listener); };
+}
+
+function notifySessionLost(): void {
+  sessionLostListeners.forEach(listener => listener());
+}
+
+/** Guarda la sesión devuelta por /auth/login o /auth/refresh. */
+export async function saveSession(session: { accessToken: string; refreshToken?: string }): Promise<void> {
+  setAccessToken(session.accessToken);
+  if (session.refreshToken) await storeRefreshToken(session.refreshToken);
+}
+
+/** Borra toda constancia de sesión, incluido el refresh token persistido. */
+export async function clearSession(): Promise<void> {
+  setAccessToken(null);
+  await storeRefreshToken(null);
 }
 
 export interface ApiErrorBody {
@@ -40,8 +105,8 @@ export class NetworkError extends Error {
 }
 
 export class ConfigurationError extends Error {
-  constructor() {
-    super('Falta configurar EXPO_PUBLIC_API_URL.');
+  constructor(message = 'Falta configurar EXPO_PUBLIC_API_URL.') {
+    super(message);
     this.name = 'ConfigurationError';
   }
 }
@@ -91,38 +156,124 @@ export function errorMessage(error: unknown): string {
   return 'Ocurrió un problema inesperado.';
 }
 
-export function apiUrl(path: string): string {
-  if (!configuredBaseUrl) throw new ConfigurationError();
-  if (!/^https:\/\//i.test(configuredBaseUrl)) throw new Error('Se requiere una URL HTTPS.');
-  return `${configuredBaseUrl.replace(/\/$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
+function normalizedBaseUrl(): string {
+  if (!emulatedBaseUrl) throw new ConfigurationError();
+  let parsed: URL;
+  try {
+    parsed = new URL(emulatedBaseUrl);
+  } catch {
+    throw new ConfigurationError('EXPO_PUBLIC_API_URL no es una URL válida.');
+  }
+  const local = isLocalHost(parsed.hostname);
+  if (parsed.protocol !== 'https:' && !(parsed.protocol === 'http:' && local)) {
+    throw new ConfigurationError('Se requiere una URL HTTPS (salvo localhost o el emulador).');
+  }
+  const path = parsed.pathname.replace(/\/+$/, '');
+  const versioned = path.endsWith('/api/v1') ? path : `${path}/api/v1`;
+  return `${parsed.protocol}//${parsed.host}${versioned}`;
 }
 
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const url = apiUrl(path);
+/** Clave única para operaciones idempotentes del backend. */
+export function newIdempotencyKey(prefix: string): string {
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+}
+
+export function apiUrl(path: string): string {
+  const base = normalizedBaseUrl();
+  return `${base}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
+function authHeaders(init: RequestInit): Headers {
+  const headers = new Headers(init.headers);
+  headers.set('Accept', 'application/json');
+  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  headers.set('X-Client-Platform', 'android');
+  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
+  return headers;
+}
+
+async function parseResponse(response: Response): Promise<unknown> {
+  if (response.status === 204) return undefined;
+  const text = await response.text();
+  if (!text) return undefined;
+  try {
+    return JSON.parse(text);
+  } catch {
+    if (!response.ok) throw new ApiError(response.status);
+    throw new Error('La respuesta del servidor no es JSON válido.');
+  }
+}
+
+/** Renueva el access token con el refresh token opaco; una sola renovación en paralelo. */
+async function refreshAccess(): Promise<boolean> {
+  if (refreshInFlight) return refreshInFlight;
+  refreshInFlight = (async () => {
+    const token = refreshToken ?? await readStoredRefreshToken();
+    if (!token) return false;
+    try {
+      const response = await fetch(apiUrl('/auth/refresh'), {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          'X-Client-Platform': 'android',
+        },
+        body: JSON.stringify({ refreshToken: token }),
+      });
+      const payload = await parseResponse(response) as { accessToken?: string; refreshToken?: string } | undefined;
+      const access = payload?.accessToken;
+      const refresh = payload?.refreshToken;
+      if (!response.ok || !access || !refresh) {
+        await clearSession();
+        notifySessionLost();
+        return false;
+      }
+      await saveSession({ accessToken: access, refreshToken: refresh });
+      return true;
+    } catch {
+      return false;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+  return refreshInFlight;
+}
+
+/** Renueva la sesión guardada al abrir la app; access token vive solo en memoria. */
+export async function restoreSession(): Promise<boolean> {
+  if (accessToken) return true;
+  const stored = refreshToken ?? await readStoredRefreshToken();
+  if (!stored) return false;
+  return refreshAccess();
+}
+
+const PUBLIC_AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/refresh'];
+
+async function performFetch<T>(path: string, init: RequestInit): Promise<T> {
   let response: Response;
   try {
-    const headers = new Headers(init.headers);
-    headers.set('Accept', 'application/json');
-    if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-    if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
-    response = await fetch(url, { ...init, headers });
+    response = await fetch(apiUrl(path), { ...init, headers: authHeaders(init) });
   } catch {
     throw new NetworkError();
   }
-
-  if (response.status === 204) return undefined as T;
-
-  const text = await response.text();
-  let payload: unknown = undefined;
-  if (text) {
-    try {
-      payload = JSON.parse(text);
-    } catch {
-      if (!response.ok) throw new ApiError(response.status);
-      throw new Error('La respuesta del servidor no es JSON válido.');
-    }
-  }
-
+  const payload = await parseResponse(response);
   if (!response.ok) throw new ApiError(response.status, payload as ApiErrorBody | undefined);
   return payload as T;
+}
+
+export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  try {
+    return await performFetch<T>(path, init);
+  } catch (error) {
+    const renewable = error instanceof ApiError && error.status === 401
+      && !PUBLIC_AUTH_PATHS.includes(path);
+    if (!renewable) throw error;
+    if (!refreshToken && !(await readStoredRefreshToken())) {
+      await clearSession();
+      notifySessionLost();
+      throw error;
+    }
+    if (!(await refreshAccess())) throw error;
+    return performFetch<T>(path, init);
+  }
 }
