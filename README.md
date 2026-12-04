@@ -15,7 +15,7 @@ Para revisar en el navegador, ejecuta `npm start -- --web`. Para comprobar TypeS
 
 ## Probar las vistas
 
-En Bienvenida, **Explorar demo sin cuenta** abre las pantallas de aprendizaje con datos de muestra. Este recorrido no envía respuestas, genera XP ni modifica cuentas. **Continuar** abre el formulario de acceso.
+En Bienvenida el único botón es **Continuar**, que abre el formulario de acceso; no existe un recorrido de demo sin credenciales. Para recorrer las pantallas de aprendizaje hay que configurar `EXPO_PUBLIC_API_URL` (ver abajo) y entrar con una cuenta de dominio ficticio admitido por el backend local.
 
 ## Conectar Android con Spring Boot
 
@@ -24,7 +24,7 @@ Copia `.env.example` a `.env`, define `EXPO_PUBLIC_API_URL` y reinicia Expo. Es 
 - **Local** (backend con perfil `local` en `localhost:8080`): `EXPO_PUBLIC_API_URL=http://10.0.2.2:8080/api/v1`. En navegador se traduce solo a `localhost`. El backend local solo acepta correos de dominios ficticios (`@ejemplo.com`, `@example.com`, `@ficticio.com`, `@demo.local`, `@test.local`) y necesita los documentos demo sembrados (`scripts/seed-legal-demo.sql` del repositorio backend: TERMS `00000000-0000-4000-8000-000000000080`, PRIVACY_NOTICE `...90`).
 - **Producción**: `EXPO_PUBLIC_API_URL=https://eticadev-backend-production.up.railway.app/api/v1` (URL ya desplegada en Railway). Railway puede dejar el servicio dormido; el primer request lo despierta. Solo se permite `http` en localhost/emulador; cualquier otro host exige `https`.
 
-El backend implementa las 37 operaciones del contrato `docs/db/openapi.yaml`. Este frontend conecta acceso, legal, resumen, catálogo de niveles/lecciones, intro del desafío de nivel, perfil, progreso, energía, insignias, consentimientos y ARCO. Las evaluaciones de lección y los juegos siguen siendo vistas de muestra; el generador de actividades del backend puede responder `503` fuera del perfil local.
+El backend implementa las 38 operaciones del contrato `docs/db/openapi.yaml`. Este frontend conecta acceso, legal, resumen, catálogo de niveles/lecciones, intro del desafío de nivel, perfil, progreso, energía, insignias, consentimientos, ARCO y evaluaciones (preparar sesión, revelado en vivo del ahorcado y envío de respuestas). El generador de actividades del backend puede responder `503` fuera del perfil local.
 
 | Acción | Solicitud | Comportamiento esperado |
 | --- | --- | --- |
@@ -38,4 +38,4 @@ El backend implementa las 37 operaciones del contrato `docs/db/openapi.yaml`. Es
 | Insignias | GET /badges, GET /badges/{id} | Estado obtenido/bloqueado y condición de desbloqueo según el servidor. |
 | Salir | POST /auth/logout | Revoca la sesión en el backend y borra el refresh token local; vuelve a Bienvenida. |
 
-El cliente no calcula XP, energía, desbloqueos ni resultados: refleja la respuesta de la API. Si la API no está configurada o no responde, las vistas siguen enseñando el recorrido de muestra y lo indican como **datos de muestra**; nunca simulan una sesión real. En `prod`, `/auth/register` y los documentos legales responden `503 LEGAL_NOT_PUBLISHED` mientras no se aprueben los textos y se configuren las variables legales; evaluaciones y juegos responden `503 GENERATION_UNAVAILABLE` sin el adaptador de Groq. El contrato no admite campos extra en las peticiones, por lo que el cliente envía exactamente los definidos. El cliente web de producción previsto usa un BFF independiente.
+El cliente no calcula XP, energía, desbloqueos ni resultados: refleja la respuesta de la API. Si la API no está configurada o no responde, la app no permite iniciar sesión y las pantallas muestran estados de carga o error; nunca inventan cifras ni simulan una sesión real. En `prod`, `/auth/register` y los documentos legales responden `503 LEGAL_NOT_PUBLISHED` mientras no se aprueben los textos y se configuren las variables legales; evaluaciones y juegos responden `503 GENERATION_UNAVAILABLE` sin el adaptador de Groq. El contrato no admite campos extra en las peticiones, por lo que el cliente envía exactamente los definidos. El cliente web de producción previsto usa un BFF independiente.

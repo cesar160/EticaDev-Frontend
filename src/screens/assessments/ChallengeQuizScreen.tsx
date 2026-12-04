@@ -117,13 +117,13 @@ export default function ChallengeQuizScreen({ route, navigation }: RootScreenPro
     return questions.map(q => ({ type: 'QUIZ' as const, itemId: q.id, optionId: answers[q.id] }));
   }
 
-  async function next() {
+  async function next(skipWord = false) {
     if (lock.current) return;
     if (tipo === 'QUIZ') {
       if (!question || !selected) return;
       if (index < questions.length - 1) { setIndex(i => i + 1); return; }
     } else if (tipo === 'HANGMAN') {
-      if (!currentLetters.length) return;
+      if (!skipWord && !reveal?.finished) return;
       if (wordIndex < puzzles.length - 1) { setWordIndex(i => i + 1); return; }
     } else if (Object.keys(found).length === 0) {
       return;
@@ -179,8 +179,9 @@ export default function ChallengeQuizScreen({ route, navigation }: RootScreenPro
   const segmentWidth = (350 - (total - 1) * 6) / total;
   const buttonLabel = tipo === 'HANGMAN' && wordIndex < puzzles.length - 1
     ? 'Siguiente palabra' : tipo === 'QUIZ' && index < questions.length - 1 ? 'Continuar ›' : busy ? 'Enviando…' : 'Enviar';
+  const hangmanDone = Boolean(reveal?.finished);
   const canContinue = tipo === 'QUIZ' ? Boolean(selected)
-    : tipo === 'HANGMAN' ? currentLetters.length > 0 : Object.keys(found).length > 0;
+    : tipo === 'HANGMAN' ? hangmanDone : Object.keys(found).length > 0;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -246,6 +247,12 @@ export default function ChallengeQuizScreen({ route, navigation }: RootScreenPro
                     {reveal.won ? '¡Palabra encontrada!' : 'Se agotaron los intentos'}
                   </Text>
                 )}
+                {!hangmanDone && (
+                  <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => next(true)}
+                    style={{ alignSelf: 'center', marginTop: px(8), paddingVertical: px(6), paddingHorizontal: px(14) }}>
+                    <Text style={{ color: colors.inkMuted, fontFamily: fontFamily.semibold, fontSize: px(12), textDecorationLine: 'underline' }}>Omitir palabra</Text>
+                  </TouchableOpacity>
+                )}
               </View>
             )}
 
@@ -267,7 +274,7 @@ export default function ChallengeQuizScreen({ route, navigation }: RootScreenPro
           <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => navigation.goBack()} style={[styles.secondary, { left: px(20), top: px(buttonsTop), width: px(170), height: px(51), borderRadius: px(26) }]}>
             <Text style={[styles.secondaryText, { fontSize: px(15) }]}>‹ Volver</Text>
           </TouchableOpacity>
-          <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: !canContinue || busy }} disabled={!canContinue || busy} onPress={next} style={[styles.primary, { opacity: canContinue && !busy ? 1 : 0.45, left: px(198), top: px(buttonsTop), width: px(172), height: px(51), borderRadius: px(26) }]}>
+          <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: !canContinue || busy }} disabled={!canContinue || busy} onPress={() => next()} style={[styles.primary, { opacity: canContinue && !busy ? 1 : 0.45, left: px(198), top: px(buttonsTop), width: px(172), height: px(51), borderRadius: px(26) }]}>
             <Text style={[styles.primaryText, { fontSize: px(15) }]}>{buttonLabel}</Text>
           </TouchableOpacity>
         </View>
